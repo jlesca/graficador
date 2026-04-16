@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graficador</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    /* ===== Catppuccin Mocha ===== */
+    :root {
+      --base:      #1e1e2e;
+      --mantle:    #181825;
+      --crust:     #11111b;
+      --surface0:  #313244;
+      --surface1:  #45475a;
+      --surface2:  #585b70;
+      --overlay0:  #6c7086;
+      --overlay1:  #7f849c;
+      --overlay2:  #9399b2;
+      --subtext0:  #a6adc8;
+      --subtext1:  #bac2de;
+      --text:      #cdd6f4;
+      --lavender:  #b4befe;
+      --blue:      #89b4fa;
+      --sapphire:  #74c7ec;
+      --sky:       #89dceb;
+      --teal:      #94e2d5;
+      --green:     #a6e3a1;
+      --yellow:    #f9e2af;
+      --peach:     #fab387;
+      --maroon:    #eba0ac;
+      --red:       #f38ba8;
+      --mauve:     #a6e3a1;
+      --pink:      #f5c2e7;
+      --flamingo:  #f2cdcd;
+      --rosewater: #f5e0dc;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--base);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ===== Header ===== */
+    header {
+      background: var(--mantle);
+      border-bottom: 1px solid var(--surface0);
+      padding: 0.875rem 1.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+    header .logo { font-size: 1.25rem; }
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--mauve);
+      letter-spacing: -0.02em;
+    }
+    header .sep { color: var(--surface1); }
+    header .subtitle { color: var(--overlay1); font-size: 0.8rem; }
+
+    /* ===== Layout ===== */
+    .app-body {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      min-height: calc(100vh - 50px);
+    }
+
+    /* ===== Config Panel ===== */
+    .config-panel {
+      background: var(--mantle);
+      border-right: 1px solid var(--surface0);
+      padding: 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--base);
+      border: 1px solid var(--surface0);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .card-title {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--overlay1);
+      margin-bottom: 0.875rem;
+    }
+
+    /* ===== Form ===== */
+    .form-row { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.75rem; }
+    .form-row:last-child { margin-bottom: 0; }
+    .form-row label { font-size: 0.78rem; color: var(--subtext0); }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      background: var(--surface0);
+      border: 1px solid var(--surface1);
+      border-radius: 7px;
+      color: var(--text);
+      padding: 0.475rem 0.625rem;
+      font-size: 0.875rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--mauve);
+      box-shadow: 0 0 0 2.5px rgba(203, 166, 247, 0.18);
+    }
+    select option { background: var(--surface0); }
+
+    /* ===== Chart Type Selector ===== */
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+    .type-btn {
+      background: var(--surface0);
+      border: 1px solid var(--surface1);
+      border-radius: 8px;
+      color: var(--subtext0);
+      padding: 0.6rem 0.25rem 0.5rem;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 500;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .type-btn .t-icon { font-size: 1.3rem; line-height: 1; }
+    .type-btn:hover { background: var(--surface1); color: var(--text); }
+    .type-btn.active {
+      background: var(--mauve);
+      border-color: var(--mauve);
+      color: var(--base);
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(203,166,247,0.25);
+    }
+
+    /* ===== Units Row ===== */
+    .units-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    /* ===== Data Table ===== */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 7px;
+      border: 1px solid var(--surface0);
+    }
+    .data-table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 280px;
+    }
+    .data-table th,
+    .data-table td {
+      border: 1px solid var(--surface0);
+      padding: 0;
+    }
+    .data-table thead th { background: var(--surface0); }
+    .data-table thead th:first-child { width: 120px; min-width: 110px; }
+
+    .data-table th input,
+    .data-table td input {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0.4rem 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text);
+      outline: none;
+      width: 100%;
+    }
+    .data-table th input { color: var(--sapphire); font-weight: 600; text-align: center; }
+    .data-table td:first-child input { color: var(--peach); font-weight: 500; }
+    .data-table td:not(:first-child) input { text-align: center; min-width: 70px; }
+    .data-table th input:focus,
+    .data-table td input:focus { background: rgba(203,166,247,0.08); }
+
+    .th-inner { display: flex; align-items: center; justify-content: center; gap: 0; }
+
+    .tbl-rm {
+      background: transparent;
+      border: none;
+      color: var(--overlay0);
+      cursor: pointer;
+      padding: 0.3rem 0.45rem;
+      font-size: 0.85rem;
+      line-height: 1;
+      transition: color 0.12s;
+      flex-shrink: 0;
+    }
+    .tbl-rm:hover { color: var(--red); }
+
+    .tbl-add {
+      background: transparent;
+      border: none;
+      color: var(--overlay1);
+      cursor: pointer;
+      padding: 0.45rem;
+      font-size: 0.9rem;
+      width: 100%;
+      transition: all 0.12s;
+    }
+    .tbl-add:hover { background: var(--surface0); color: var(--green); }
+
+    .tfoot-row td { padding: 0; }
+
+    /* ===== Action Buttons ===== */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.625rem;
+    }
+    .btn-primary, .btn-secondary {
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+      transition: all 0.15s;
+      letter-spacing: 0.01em;
+    }
+    .btn-primary {
+      background: var(--mauve);
+      color: var(--crust);
+      box-shadow: 0 2px 6px rgba(203,166,247,0.2);
+    }
+    .btn-primary:hover { background: var(--lavender); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(203,166,247,0.3); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary { background: var(--surface1); color: var(--text); }
+    .btn-secondary:hover { background: var(--surface2); }
+
+    /* ===== Preview Panel ===== */
+    .preview-panel {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      min-width: 0;
+    }
+
+    .chart-card {
+      background: var(--mantle);
+      border: 1px solid var(--surface0);
+      border-radius: 12px;
+      padding: 1.25rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 420px;
+    }
+    .chart-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .chart-card-header .chart-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--overlay1);
+    }
+    .chart-card-header .chart-name-display {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-left: 0.5rem;
+    }
+    .chart-header-left { display: flex; align-items: baseline; gap: 0; }
+
+    .btn-fullscreen {
+      background: var(--surface0);
+      border: 1px solid var(--surface1);
+      border-radius: 6px;
+      color: var(--overlay1);
+      cursor: pointer;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.75rem;
+      transition: all 0.15s;
+      display: none;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .btn-fullscreen:hover { background: var(--surface1); color: var(--text); }
+    .btn-fullscreen.visible { display: flex; }
+
+    .chart-area {
+      flex: 1;
+      position: relative;
+      min-height: 360px;
+    }
+    .chart-area canvas { cursor: pointer; }
+
+    .placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 0.875rem;
+      color: var(--overlay0);
+      user-select: none;
+    }
+    .placeholder .ph-icon { font-size: 3.5rem; opacity: 0.35; }
+    .placeholder p { font-size: 0.875rem; }
+    .placeholder strong { color: var(--mauve); font-weight: 600; }
+
+    /* ===== History ===== */
+    .history-section {
+      background: var(--mantle);
+      border-top: 1px solid var(--surface0);
+      grid-column: 1 / -1;
+    }
+    .history-trigger {
+      padding: 0.875rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s;
+    }
+    .history-trigger:hover { background: rgba(49,50,68,0.4); }
+    .history-trigger h2 {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--overlay1);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .h-count {
+      background: var(--surface0);
+      border-radius: 100px;
+      color: var(--subtext0);
+      font-size: 0.65rem;
+      padding: 0.1rem 0.5rem;
+      font-weight: 600;
+    }
+    .h-chevron {
+      color: var(--overlay1);
+      font-size: 0.75rem;
+      transition: transform 0.2s;
+    }
+    .h-chevron.open { transform: rotate(180deg); }
+
+    .history-body {
+      display: none;
+      padding: 0 1.25rem 1.25rem;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 0.75rem;
+    }
+    .history-body.open { display: grid; }
+
+    .history-empty {
+      grid-column: 1 / -1;
+      color: var(--overlay0);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .h-item {
+      background: var(--base);
+      border: 1px solid var(--surface0);
+      border-radius: 9px;
+      padding: 0.875rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      transition: border-color 0.15s;
+    }
+    .h-item:hover { border-color: var(--surface2); }
+    .h-item-name { font-weight: 600; color: var(--text); font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .h-item-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+    .badge {
+      background: var(--surface0);
+      border-radius: 4px;
+      color: var(--subtext0);
+      font-size: 0.68rem;
+      padding: 0.15rem 0.45rem;
+      border-left: 2px solid var(--surface1);
+    }
+    .badge.line   { border-color: var(--blue); }
+    .badge.bar    { border-color: var(--peach); }
+    .badge.pie    { border-color: var(--green); }
+    .badge.unit   { border-color: var(--teal); }
+    .h-item-date { color: var(--overlay0); font-size: 0.73rem; }
+    .h-item-actions { display: flex; gap: 0.5rem; margin-top: 0.25rem; }
+    .btn-load, .btn-del {
+      flex: 1;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.35rem;
+      transition: all 0.15s;
+    }
+    .btn-load { background: var(--surface0); color: var(--blue); }
+    .btn-load:hover { background: var(--blue); color: var(--base); }
+    .btn-del { background: var(--surface0); color: var(--red); }
+    .btn-del:hover { background: var(--red); color: var(--base); }
+
+    /* ===== Modal ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 27, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--mantle);
+      border: 1px solid var(--surface1);
+      border-radius: 16px;
+      padding: 1.5rem;
+      width: 92vw;
+      max-width: 1100px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      animation: modal-in 0.2s ease;
+    }
+    @keyframes modal-in {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 { font-size: 1rem; font-weight: 600; color: var(--text); }
+    .btn-close {
+      background: var(--surface0);
+      border: 1px solid var(--surface1);
+      border-radius: 7px;
+      color: var(--overlay1);
+      cursor: pointer;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.8rem;
+      transition: all 0.15s;
+    }
+    .btn-close:hover { background: var(--red); color: var(--base); border-color: var(--red); }
+
+    .modal-canvas-wrap {
+      flex: 1;
+      position: relative;
+      min-height: 520px;
+    }
+
+    /* ===== Scrollbar ===== */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--surface1); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--surface2); }
+
+    /* ===== Footer ===== */
+    footer {
+      background: var(--crust);
+      border-top: 1px solid var(--surface0);
+      padding: 0.875rem 1.75rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--overlay0);
+    }
+    footer a {
+      color: var(--green);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+    footer a:hover { color: var(--text); }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 860px) {
+      .app-body { grid-template-columns: 1fr; }
+      .config-panel { border-right: none; border-bottom: 1px solid var(--surface0); }
+      .history-section { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="logo">◈</span>
+  <h1>Graficador</h1>
+  <span class="sep">—</span>
+  <span class="subtitle">Visualizador de datos interactivo</span>
+</header>
+
+<div class="app-body">
+
+  <!-- ===== Config Panel ===== -->
+  <aside class="config-panel">
+
+    <!-- Nombre -->
+    <div class="card">
+      <div class="card-title">Identificación</div>
+      <div class="form-row">
+        <label>Nombre del gráfico</label>
+        <input type="text" id="chart-name" placeholder="Ej: Tasas de interés 2021–2024">
+      </div>
+    </div>
+
+    <!-- Tipo de gráfico -->
+    <div class="card">
+      <div class="card-title">Tipo de gráfico</div>
+      <div class="type-grid">
+        <button class="type-btn active" data-type="line" onclick="setChartType('line')">
+          <span class="t-icon">📈</span>Líneas
+        </button>
+        <button class="type-btn" data-type="bar" onclick="setChartType('bar')">
+          <span class="t-icon">📊</span>Barras
+        </button>
+        <button class="type-btn" data-type="pie" onclick="setChartType('pie')">
+          <span class="t-icon">🥧</span>Circular
+        </button>
+      </div>
+    </div>
+
+    <!-- Unidades -->
+    <div class="card">
+      <div class="card-title">Unidades de medida</div>
+      <div class="units-grid">
+        <div class="form-row">
+          <label>Eje Y (valores)</label>
+          <select id="y-unit">
+            <option value="%">Porcentaje (%)</option>
+            <option value=" ARS">Pesos (ARS)</option>
+            <option value=" USD">Dólares (USD)</option>
+            <option value=" cm">Centímetros (cm)</option>
+            <option value=" m">Metros (m)</option>
+            <option value=" g">Gramos (g)</option>
+            <option value=" kg">Kilogramos (kg)</option>
+            <option value="">Sin unidad</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Eje X (tiempo)</label>
+          <select id="x-unit">
+            <option value="Año">Años</option>
+            <option value="Mes">Meses</option>
+            <option value="">Sin unidad</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Datos -->
+    <div class="card">
+      <div class="card-title">Tabla de datos</div>
+      <div class="table-wrap">
+        <div id="data-table-container"></div>
+      </div>
+    </div>
+
+    <!-- Acciones -->
+    <div class="action-grid">
+      <button class="btn-primary" onclick="generateChart()">▶ Generar</button>
+      <button class="btn-secondary" id="save-btn" onclick="saveChart()">＋ Guardar</button>
+    </div>
+
+  </aside>
+
+  <!-- ===== Preview Panel ===== -->
+  <main class="preview-panel">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <div class="chart-header-left">
+          <span class="chart-label">Vista previa</span>
+          <span class="chart-name-display" id="chart-name-display"></span>
+        </div>
+        <button class="btn-fullscreen" id="btn-fullscreen" onclick="openModal()">
+          ⛶ Pantalla completa
+        </button>
+      </div>
+      <div class="chart-area" id="chart-area">
+        <div class="placeholder">
+          <div class="ph-icon">📉</div>
+          <p>Configurá los datos y pulsá <strong>Generar</strong></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== History ===== -->
+  <section class="history-section">
+    <div class="history-trigger" onclick="toggleHistory()">
+      <h2>
+        Historial de gráficos
+        <span class="h-count" id="h-count">0</span>
+      </h2>
+      <span class="h-chevron" id="h-chevron">▼</span>
+    </div>
+    <div class="history-body" id="history-body">
+      <div class="history-empty">No hay gráficos guardados aún.</div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===== Modal Pantalla Completa ===== -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="modal-title">Gráfico</h3>
+      <button class="btn-close" onclick="closeModal()">✕ Cerrar</button>
+    </div>
+    <div class="modal-canvas-wrap">
+      <canvas id="modal-canvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =============================================
+  //  Estado
+  // =============================================
+  let chartType = 'line';
+  let xLabels   = ['2021', '2022', '2023'];
+  let series    = [
+    { name: 'Tasa A', values: [5.5, 7.0, 6.2] },
+    { name: 'Tasa B', values: [3.8, 4.5, 5.1] },
+    { name: 'Tasa C', values: [8.0, 6.5, 7.8] },
+  ];
+
+  let currentConfig     = null;
+  let mainChartInstance = null;
+  let modalInstance     = null;
+  let historyOpen       = false;
+
+  // Paleta Catppuccin para datasets
+  const PALETTE = [
+    '#89b4fa', // blue
+    '#a6e3a1', // mauve
+    '#a6e3a1', // green
+    '#fab387', // peach
+    '#f38ba8', // red
+    '#94e2d5', // teal
+    '#f9e2af', // yellow
+    '#f5c2e7', // pink
+    '#74c7ec', // sapphire
+    '#eba0ac', // maroon
+    '#f2cdcd', // flamingo
+    '#b4befe', // lavender
+  ];
+
+  // =============================================
+  //  Utilidades
+  // =============================================
+  function esc(str) {
+    return String(str)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2);
+  }
+
+  // =============================================
+  //  Render tabla de datos
+  // =============================================
+  function renderTable() {
+    const container = document.getElementById('data-table-container');
+
+    let html = `<table class="data-table">
+      <thead><tr>
+        <th>
+          <div style="padding:0.4rem 0.5rem; font-size:0.7rem; color:var(--overlay1); text-align:center;">
+            Serie / Tiempo
+          </div>
+        </th>`;
+
+    xLabels.forEach((lbl, i) => {
+      html += `<th>
+        <div class="th-inner">
+          <input type="text" value="${esc(lbl)}"
+            onchange="xLabels[${i}] = this.value"
+            title="Etiqueta del eje X">
+          ${xLabels.length > 1
+            ? `<button class="tbl-rm" onclick="removeXCol(${i})" title="Eliminar columna">×</button>`
+            : ''}
+        </div>
+      </th>`;
+    });
+
+    html += `<th style="background:var(--surface0); width:36px;">
+        <button class="tbl-add" onclick="addXCol()" title="Añadir columna">+</button>
+      </th>
+    </tr></thead>
+    <tbody>`;
+
+    series.forEach((s, si) => {
+      const color = PALETTE[si % PALETTE.length];
+      html += `<tr>
+        <td>
+          <div style="display:flex; align-items:center; gap:2px;">
+            <button class="tbl-rm" onclick="removeRow(${si})" title="Eliminar serie" style="padding:0.3rem 0.4rem; flex-shrink:0;">×</button>
+            <span style="width:3px; background:${color}; align-self:stretch; border-radius:2px; margin:4px 2px 4px 0; flex-shrink:0;"></span>
+            <input type="text" value="${esc(s.name)}"
+              onchange="series[${si}].name = this.value"
+              title="Nombre de la serie"
+              style="color:${color}; font-weight:500;">
+          </div>
+        </td>`;
+
+      s.values.forEach((v, vi) => {
+        html += `<td>
+          <input type="number" value="${v}" step="any"
+            onchange="series[${si}].values[${vi}] = parseFloat(this.value) || 0">
+        </td>`;
+      });
+
+      html += `<td style="background:var(--surface0); width:36px;"></td></tr>`;
+    });
+
+    html += `</tbody>
+    <tfoot>
+      <tr>
+        <td class="tfoot-row" colspan="${xLabels.length + 2}">
+          <button class="tbl-add" onclick="addRow()" style="font-size:0.78rem; padding:0.45rem;">
+            + Añadir serie
+          </button>
+        </td>
+      </tr>
+    </tfoot>
+    </table>`;
+
+    container.innerHTML = html;
+  }
+
+  // =============================================
+  //  Mutaciones de estado
+  // =============================================
+  function setChartType(type) {
+    chartType = type;
+    document.querySelectorAll('.type-btn').forEach(btn =>
+      btn.classList.toggle('active', btn.dataset.type === type)
+    );
+  }
+
+  function addXCol() {
+    const last = xLabels[xLabels.length - 1];
+    const num  = parseInt(last);
+    xLabels.push(isNaN(num) ? last + '₂' : String(num + 1));
+    series.forEach(s => s.values.push(0));
+    renderTable();
+  }
+
+  function removeXCol(i) {
+    if (xLabels.length <= 1) return;
+    xLabels.splice(i, 1);
+    series.forEach(s => s.values.splice(i, 1));
+    renderTable();
+  }
+
+  function addRow() {
+    const n = series.length;
+    series.push({
+      name: `Serie ${String.fromCharCode(65 + n)}`,
+      values: new Array(xLabels.length).fill(0)
+    });
+    renderTable();
+  }
+
+  function removeRow(i) {
+    if (series.length <= 1) {
+      showToast('Se necesita al menos una serie.');
+      return;
+    }
+    series.splice(i, 1);
+    renderTable();
+  }
+
+  function showToast(msg) {
+    let t = document.getElementById('toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'toast';
+      t.style.cssText = `
+        position:fixed; bottom:1.5rem; left:50%; transform:translateX(-50%) translateY(12px);
+        background:var(--surface1); color:var(--subtext1);
+        border:1px solid var(--surface2); border-radius:8px;
+        padding:0.55rem 1.1rem; font-size:0.8rem; font-weight:500;
+        box-shadow:0 4px 16px rgba(0,0,0,0.4);
+        opacity:0; transition:opacity 0.18s, transform 0.18s;
+        pointer-events:none; z-index:9999;
+      `;
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = '1';
+    t.style.transform = 'translateX(-50%) translateY(0)';
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => {
+      t.style.opacity = '0';
+      t.style.transform = 'translateX(-50%) translateY(12px)';
+    }, 2200);
+  }
+
+  // =============================================
+  //  Construcción de config Chart.js
+  // =============================================
+  function buildConfig(small = true) {
+    const yUnit    = document.getElementById('y-unit').value;
+    const xUnit    = document.getElementById('x-unit').value;
+    const name     = document.getElementById('chart-name').value.trim() || 'Sin nombre';
+    const xAxisLbls = xLabels.map(l => xUnit ? `${l} ${xUnit}` : l);
+
+    const baseFont = small ? 12 : 14;
+
+    // ---- PIE ----
+    if (chartType === 'pie') {
+      const s0 = series[0];
+      return {
+        type: 'pie',
+        data: {
+          labels: xAxisLbls,
+          datasets: [{
+            label: s0.name,
+            data: s0.values,
+            backgroundColor: PALETTE.slice(0, xLabels.length).map(c => c + 'dd'),
+            borderColor: '#1e1e2e',
+            borderWidth: 2,
+            hoverOffset: 8,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: '#cdd6f4', font: { size: baseFont }, padding: 16 }
+            },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` ${ctx.label}: ${ctx.raw}${yUnit}`
+              }
+            },
+            title: {
+              display: false
+            }
+          }
+        }
+      };
+    }
+
+    // ---- LINE / BAR ----
+    const datasets = series.map((s, i) => {
+      const color = PALETTE[i % PALETTE.length];
+      return {
+        label: s.name,
+        data: s.values,
+        backgroundColor: chartType === 'bar'
+          ? color + 'bb'
+          : color + '22',
+        borderColor: color,
+        borderWidth: chartType === 'bar' ? 0 : 2,
+        pointBackgroundColor: color,
+        pointBorderColor: '#1e1e2e',
+        pointBorderWidth: 1.5,
+        pointRadius: chartType === 'bar' ? 0 : 4,
+        pointHoverRadius: 6,
+        tension: 0.35,
+        fill: chartType === 'line',
+        borderRadius: chartType === 'bar' ? 5 : 0,
+      };
+    });
+
+    return {
+      type: chartType,
+      data: { labels: xAxisLbls, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            labels: { color: '#cdd6f4', font: { size: baseFont }, padding: 16 }
+          },
+          tooltip: {
+            backgroundColor: '#313244',
+            titleColor: '#cdd6f4',
+            bodyColor: '#a6adc8',
+            borderColor: '#45475a',
+            borderWidth: 1,
+            padding: 10,
+            callbacks: {
+              label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}${yUnit}`
+            }
+          },
+          title: { display: false }
+        },
+        scales: {
+          x: {
+            ticks: { color: '#a6adc8', font: { size: baseFont - 1 } },
+            grid: { color: '#313244' },
+            border: { color: '#45475a' }
+          },
+          y: {
+            ticks: {
+              color: '#a6adc8',
+              font: { size: baseFont - 1 },
+              callback: val => `${val}${yUnit}`
+            },
+            grid: { color: '#313244' },
+            border: { color: '#45475a' }
+          }
+        }
+      }
+    };
+  }
+
+  // =============================================
+  //  Generar gráfico principal
+  // =============================================
+  function generateChart() {
+    const area = document.getElementById('chart-area');
+    const nameDisplay = document.getElementById('chart-name-display');
+    const btnFs = document.getElementById('btn-fullscreen');
+    const name = document.getElementById('chart-name').value.trim() || 'Sin nombre';
+
+    if (mainChartInstance) { mainChartInstance.destroy(); mainChartInstance = null; }
+
+    area.innerHTML = '<canvas id="main-canvas"></canvas>';
+    const canvas = document.getElementById('main-canvas');
+    canvas.addEventListener('click', openModal);
+
+    currentConfig = buildConfig(true);
+    mainChartInstance = new Chart(canvas, JSON.parse(JSON.stringify(currentConfig)));
+
+    nameDisplay.textContent = ' — ' + name;
+    btnFs.classList.add('visible');
+  }
+
+  // =============================================
+  //  Modal pantalla completa
+  // =============================================
+  function openModal() {
+    if (!currentConfig) return;
+    const name = document.getElementById('chart-name').value.trim() || 'Sin nombre';
+    const overlay = document.getElementById('modal-overlay');
+    document.getElementById('modal-title').textContent = name;
+
+    if (modalInstance) { modalInstance.destroy(); modalInstance = null; }
+
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    const cfg = JSON.parse(JSON.stringify(buildConfig(false)));
+    // bigger fonts for modal
+    if (cfg.options?.plugins?.legend)
+      cfg.options.plugins.legend.labels.font.size = 14;
+    if (cfg.options?.scales?.x?.ticks)
+      cfg.options.scales.x.ticks.font = { size: 13 };
+    if (cfg.options?.scales?.y?.ticks)
+      cfg.options.scales.y.ticks.font = { size: 13 };
+
+    modalInstance = new Chart(document.getElementById('modal-canvas'), cfg);
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+    if (modalInstance) { modalInstance.destroy(); modalInstance = null; }
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // =============================================
+  //  Historial (localStorage)
+  // =============================================
+  const LS_KEY = 'graficador_history_v1';
+
+  function getHistory() {
+    try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); }
+    catch { return []; }
+  }
+
+  function setHistory(items) {
+    localStorage.setItem(LS_KEY, JSON.stringify(items));
+  }
+
+  function saveChart() {
+    const name   = document.getElementById('chart-name').value.trim() || 'Sin nombre';
+    const yUnit  = document.getElementById('y-unit').value;
+    const xUnit  = document.getElementById('x-unit').value;
+
+    const item = {
+      id: uid(),
+      name,
+      date: new Date().toISOString(),
+      chartType,
+      yUnit,
+      xUnit,
+      xLabels: [...xLabels],
+      series:  series.map(s => ({ name: s.name, values: [...s.values] }))
+    };
+
+    const hist = getHistory();
+    hist.unshift(item);
+    setHistory(hist);
+    renderHistory();
+
+    // Feedback visual
+    const btn = document.getElementById('save-btn');
+    const orig = btn.textContent;
+    btn.textContent = '✓ Guardado';
+    btn.style.background = 'var(--green)';
+    btn.style.color = 'var(--crust)';
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.style.background = '';
+      btn.style.color = '';
+    }, 1600);
+  }
+
+  function loadItem(id) {
+    const item = getHistory().find(i => i.id === id);
+    if (!item) return;
+
+    chartType = item.chartType;
+    xLabels   = [...item.xLabels];
+    series    = item.series.map(s => ({ name: s.name, values: [...s.values] }));
+
+    document.getElementById('chart-name').value = item.name;
+    document.getElementById('y-unit').value     = item.yUnit;
+    document.getElementById('x-unit').value     = item.xUnit;
+
+    document.querySelectorAll('.type-btn').forEach(btn =>
+      btn.classList.toggle('active', btn.dataset.type === chartType)
+    );
+
+    renderTable();
+    generateChart();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteItem(id) {
+    setHistory(getHistory().filter(i => i.id !== id));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const body  = document.getElementById('history-body');
+    const count = document.getElementById('h-count');
+    const hist  = getHistory();
+
+    count.textContent = hist.length;
+
+    if (hist.length === 0) {
+      body.innerHTML = '<div class="history-empty">No hay gráficos guardados aún.</div>';
+      return;
+    }
+
+    const typeLabel = { line: 'Líneas', bar: 'Barras', pie: 'Circular' };
+    const unitLabel = { '%': '%', ' ARS': 'ARS', ' USD': 'USD', ' cm': 'cm', ' m': 'm', ' g': 'g', ' kg': 'kg' };
+
+    body.innerHTML = hist.map(item => {
+      const d = new Date(item.date);
+      const dateStr = d.toLocaleDateString('es-AR', {
+        day: '2-digit', month: 'short', year: 'numeric'
+      }) + ' ' + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+
+      const yLabel = unitLabel[item.yUnit] || item.yUnit;
+      const xLabel = item.xUnit || '';
+
+      return `<div class="h-item">
+        <div class="h-item-name" title="${esc(item.name)}">${esc(item.name)}</div>
+        <div class="h-item-meta">
+          <span class="badge ${item.chartType}">${typeLabel[item.chartType] || item.chartType}</span>
+          ${yLabel ? `<span class="badge unit">${esc(yLabel)}</span>` : ''}
+          ${xLabel ? `<span class="badge unit">${esc(xLabel)}</span>` : ''}
+          <span class="badge">${item.series.length} serie${item.series.length !== 1 ? 's' : ''}</span>
+        </div>
+        <div class="h-item-date">${dateStr}</div>
+        <div class="h-item-actions">
+          <button class="btn-load" onclick="loadItem('${item.id}')">↩ Cargar</button>
+          <button class="btn-del"  onclick="deleteItem('${item.id}')">✕ Eliminar</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function toggleHistory() {
+    historyOpen = !historyOpen;
+    document.getElementById('history-body').classList.toggle('open', historyOpen);
+    document.getElementById('h-chevron').classList.toggle('open', historyOpen);
+  }
+
+  // =============================================
+  //  Init
+  // =============================================
+  renderTable();
+  renderHistory();
+
+  // Abrir historial si hay items
+  if (getHistory().length > 0) toggleHistory();
+</script>
+
+<footer>
+  <span>© 2026 Todos los derechos reservados. Desarrollado por <a href="https://wd5.com.ar" target="_blank" rel="noopener noreferrer">WD5</a></span>
+</footer>
+
+</body>
+</html>
