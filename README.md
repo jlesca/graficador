@@ -14,7 +14,6 @@ Herramienta web interactiva para crear y visualizar gráficos de líneas, barras
 
 - HTML5 + CSS3 + JavaScript (vanilla)
 - [Chart.js 4](https://www.chartjs.org/)
-- Paleta de colores: [Catppuccin Mocha](https://catppuccin.com/)
 
 ## Uso
 
