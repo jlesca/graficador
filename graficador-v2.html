@@ -1,0 +1,2811 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graficador — WD5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    /* ===================================================
+       SISTEMA VIVID PRECISION — Variables
+    =================================================== */
+    :root {
+      --bg:                    #FFFFFF;
+      --surface:               #f6faff;
+      --surface-neutral:       #F8F9FA;
+      --surface-low:           #eff4fa;
+      --surface-container:     #e9eef5;
+      --surface-high:          #e4e9ef;
+      --surface-highest:       #dee3e9;
+      --border:                #bdc8d2;
+      --border-light:          #E0E0E0;
+
+      --primary:               #006591;
+      --primary-hover:         #004c6e;
+      --on-primary:            #FFFFFF;
+      --primary-tint:          rgba(0, 101, 145, 0.08);
+      --primary-container:     #00b4ff;
+      --on-primary-container:  #004361;
+
+      --secondary:             #b80049;
+      --tertiary:              #885200;
+
+      --text:                  #1E1E2E;
+      --text-body:             #171c21;
+      --text-secondary:        #3e4851;
+      --text-muted:            #6e7882;
+      --text-faint:            #bdc8d2;
+
+      --data-blue:             #00A2FF;
+      --data-pink:             #FF2D55;
+      --data-lime:             #C6FF00;
+      --data-lime-dark:        #64A000;
+
+      --error:                 #ba1a1a;
+      --error-bg:              #ffdad6;
+
+      --shadow-xs: 0 1px 3px rgba(0,65,90,0.05);
+      --shadow-sm: 0 2px 8px rgba(0,65,90,0.07);
+      --shadow-md: 0 4px 20px rgba(0,65,90,0.09);
+      --shadow-lg: 0 8px 32px rgba(0,65,90,0.13);
+
+      --r-sm:   4px;
+      --r:      8px;
+      --r-md:   12px;
+      --r-lg:   16px;
+      --r-xl:   24px;
+      --r-full: 9999px;
+
+      --font-display: 'Hanken Grotesk', system-ui, sans-serif;
+      --font-body:    'Inter', system-ui, sans-serif;
+      --font-mono:    'JetBrains Mono', monospace;
+    }
+
+    /* ===================================================
+       TEMA OSCURO
+    =================================================== */
+    :root.dark {
+      --bg:                    #12161c;
+      --surface:               #191e26;
+      --surface-neutral:       #1e242e;
+      --surface-low:           #1b2029;
+      --surface-container:     #232a35;
+      --surface-high:          #2a313d;
+      --surface-highest:       #313947;
+      --border:                #3a4452;
+      --border-light:          #2a313d;
+
+      --primary:               #30a8d8;
+      --primary-hover:         #52bce6;
+      --on-primary:            #001f2e;
+      --primary-tint:          rgba(48, 168, 216, 0.12);
+      --primary-container:     #004d6b;
+      --on-primary-container:  #9ed8f5;
+
+      --text:                  #e2e8f0;
+      --text-body:             #e2e8f0;
+      --text-secondary:        #a8b4c0;
+      --text-muted:            #6e8090;
+      --text-faint:            #3a4452;
+
+      --error:                 #ff8a80;
+      --error-bg:              #3d1212;
+
+      --shadow-xs: 0 1px 3px rgba(0,0,0,0.25);
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.30);
+      --shadow-md: 0 4px 20px rgba(0,0,0,0.35);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.45);
+    }
+
+    /* Transición suave al cambiar tema */
+    *, *::before, *::after { transition: background-color 0.2s, border-color 0.2s, color 0.1s; }
+
+    :root {
+
+      --header-h:  64px;
+      --footer-h:  40px;
+      --sidebar-w: 256px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--surface);
+      color: var(--text-body);
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* ===================================================
+       ICONOS (Material Symbols)
+    =================================================== */
+    .icon {
+      font-family: 'Material Symbols Outlined';
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 20px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .icon.filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .icon.sm  { font-size: 16px; }
+    .icon.lg  { font-size: 24px; }
+    .icon.xl  { font-size: 32px; }
+
+    /* ===================================================
+       BARRA SUPERIOR
+    =================================================== */
+    .topnav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-xs);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      padding: 0 40px;
+    }
+    .topnav-inner {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .topnav-left { display: flex; align-items: center; gap: 32px; }
+    .topnav-brand {
+      font-family: var(--font-display);
+      font-size: 1.1875rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .topnav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-link {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: var(--r);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s;
+      border: none;
+      background: none;
+    }
+    .nav-link:hover { color: var(--primary); background: var(--primary-tint); }
+    .nav-link.active {
+      color: var(--primary);
+      font-weight: 700;
+      border-bottom: 2px solid var(--primary);
+      border-radius: 0;
+      padding-bottom: 4px;
+    }
+    .topnav-right { display: flex; align-items: center; gap: 8px; }
+    .btn-ghost-sm {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: var(--r);
+      transition: all 0.15s;
+    }
+    .btn-ghost-sm:hover { background: var(--surface-container); color: var(--primary); }
+    .btn-export {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--on-primary);
+      background: var(--primary);
+      border: none;
+      cursor: pointer;
+      padding: 7px 18px;
+      border-radius: var(--r);
+      transition: all 0.15s;
+      box-shadow: var(--shadow-xs);
+    }
+    .btn-export:hover { background: var(--primary-hover); }
+    .btn-export:active { transform: scale(0.97); }
+    .topnav-divider { width: 1px; height: 24px; background: var(--border); margin: 0 4px; }
+    .nav-icon-btn {
+      width: 36px; height: 36px;
+      border-radius: var(--r-full);
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted);
+      transition: background 0.15s;
+    }
+    .nav-icon-btn:hover { background: var(--surface-container); color: var(--primary); }
+    .topnav-avatar {
+      width: 32px; height: 32px;
+      border-radius: var(--r-full);
+      background: var(--primary-container);
+      border: 2px solid var(--border-light);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--on-primary-container);
+      flex-shrink: 0;
+    }
+
+    /* ===================================================
+       BARRA LATERAL
+    =================================================== */
+    .sidebar {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      width: var(--sidebar-w);
+      height: calc(100vh - var(--header-h) - var(--footer-h));
+      background: var(--surface-low);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .sidebar-project {
+      padding: 24px 20px 16px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .sidebar-project-inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sidebar-project-icon {
+      width: 40px; height: 40px;
+      border-radius: var(--r);
+      background: var(--primary-container);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .sidebar-project-icon .icon { color: var(--on-primary-container); font-size: 22px; }
+    .sidebar-project-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--text-body);
+    }
+    .sidebar-project-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sidebar-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--r);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+    .sidebar-nav-item:hover {
+      background: var(--surface-high);
+      color: var(--text-body);
+    }
+    .sidebar-nav-item.active {
+      background: rgba(0, 180, 255, 0.12);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+    .sidebar-nav-item.active .icon { color: var(--primary); }
+    .sidebar-footer {
+      padding: 12px 8px 16px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sidebar-footer-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--r);
+      cursor: pointer;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+    .sidebar-footer-link:hover { background: var(--surface-high); color: var(--text-body); }
+    .btn-render {
+      margin: 10px 8px 2px;
+      padding: 12px;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: none;
+      border-radius: var(--r-md);
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-render:hover { background: var(--primary-hover); box-shadow: var(--shadow-md); }
+    .btn-render:active { transform: scale(0.98); }
+
+    /* ===================================================
+       ÁREA PRINCIPAL DE CONTENIDO
+    =================================================== */
+    .app-content {
+      margin-left: var(--sidebar-w);
+      padding-top: var(--header-h);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===================================================
+       VISTAS (views)
+    =================================================== */
+    .view { display: none; }
+    #view-trabajo.view.active {
+      display: flex;
+      height: calc(100vh - var(--header-h) - var(--footer-h));
+      overflow: hidden;
+    }
+    #view-analitica.view.active,
+    #view-biblioteca.view.active {
+      display: block;
+      min-height: calc(100vh - var(--header-h) - var(--footer-h));
+    }
+
+    /* ===================================================
+       PIE DE PÁGINA
+    =================================================== */
+    .site-footer {
+      height: var(--footer-h);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 1px solid var(--border-light);
+      background: var(--bg);
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .site-footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .site-footer a:hover { text-decoration: underline; }
+
+    /* ===================================================
+       PANEL DE CONFIGURACIÓN (workspace izq)
+    =================================================== */
+    .config-panel {
+      width: 380px;
+      flex-shrink: 0;
+      background: var(--bg);
+      border-right: 1px solid var(--border-light);
+      overflow-y: auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ===================================================
+       TARJETAS (cards)
+    =================================================== */
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-md);
+      padding: 20px 20px 20px;
+      box-shadow: var(--shadow-xs);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .icon { color: var(--primary); font-size: 20px; }
+    .card-badge {
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--on-primary-container);
+      background: rgba(0, 180, 255, 0.12);
+      padding: 3px 10px;
+      border-radius: var(--r-full);
+    }
+    .card-action {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--primary);
+      padding: 4px;
+      border-radius: var(--r-sm);
+      display: flex;
+      align-items: center;
+      transition: background 0.12s;
+    }
+    .card-action:hover { background: var(--primary-tint); }
+
+    /* ===================================================
+       FORMULARIOS
+    =================================================== */
+    .form-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+    .form-row:last-child { margin-bottom: 0; }
+    .form-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      background: var(--surface-neutral);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r);
+      color: var(--text-body);
+      padding: 9px 12px;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236e7882' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 30px;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-tint);
+    }
+
+    /* Chart name — underline style */
+    #chart-name {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--border-light);
+      border-radius: 0;
+      padding: 6px 2px;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-body);
+    }
+    #chart-name:focus { border-color: var(--primary); box-shadow: none; }
+    #chart-name::placeholder { color: var(--text-faint); font-weight: 400; }
+
+    /* ===================================================
+       SELECTOR TIPO DE GRÁFICO
+    =================================================== */
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .type-btn {
+      background: var(--surface-neutral);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--r);
+      color: var(--text-muted);
+      padding: 14px 8px 12px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+    .type-btn .t-icon { font-size: 1.4rem; line-height: 1; }
+    .type-btn:hover {
+      background: var(--primary-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .type-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .units-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* ===================================================
+       TABLA DE DATOS
+    =================================================== */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border-light);
+    }
+    .data-table { border-collapse: collapse; width: max-content; min-width: 100%; }
+    .data-table th, .data-table td { border: 1px solid var(--border-light); padding: 0; }
+    .data-table thead th { background: var(--surface-neutral); }
+    .data-table thead th:first-child { width: 110px; min-width: 100px; }
+    .data-table th input, .data-table td input {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 7px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.725rem;
+      color: var(--text-body);
+      outline: none;
+      width: 100%;
+      box-shadow: none;
+    }
+    .data-table th input { color: var(--primary); font-weight: 500; text-align: center; }
+    .data-table td:not(:first-child) input { text-align: center; min-width: 64px; }
+    .data-table th input:focus, .data-table td input:focus { background: var(--primary-tint); }
+    .th-inner { display: flex; align-items: center; justify-content: center; gap: 0; }
+    .tbl-rm {
+      background: transparent; border: none; color: var(--text-faint);
+      cursor: pointer; padding: 5px 6px; font-size: 0.875rem; line-height: 1;
+      transition: color 0.12s; flex-shrink: 0;
+    }
+    .tbl-rm:hover { color: var(--error); }
+    .tbl-add {
+      background: transparent; border: none; color: var(--text-muted);
+      cursor: pointer; padding: 8px; font-size: 0.8125rem; font-family: var(--font-body);
+      width: 100%; transition: all 0.12s; display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .tbl-add:hover { background: var(--primary-tint); color: var(--primary); }
+    .tfoot-row td { padding: 0; }
+
+    /* ===================================================
+       BOTONES DE ACCIÓN (configuración)
+    =================================================== */
+    .action-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-primary, .btn-secondary {
+      border-radius: var(--r);
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: none;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-secondary:hover { background: var(--primary-tint); }
+
+    /* ===================================================
+       PANEL DE VISTA PREVIA (workspace der)
+    =================================================== */
+    .preview-panel {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 24px 32px;
+      min-width: 0;
+    }
+    .preview-panel-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .preview-label {
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--primary);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .preview-title {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text-body);
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+    .preview-header-actions { display: flex; gap: 8px; }
+    .btn-icon-sm {
+      width: 36px; height: 36px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--r);
+      background: var(--bg);
+      cursor: pointer;
+      color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+    }
+    .btn-icon-sm:hover { background: var(--surface-container); color: var(--primary); border-color: var(--primary); }
+
+    /* Chart card */
+    .chart-card {
+      background: var(--bg);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-lg);
+      padding: 24px 28px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+      min-height: 360px;
+    }
+    .chart-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .chart-name-display {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text-body);
+      letter-spacing: -0.02em;
+    }
+    .chart-type-chip {
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: var(--r-full);
+      background: rgba(0, 180, 255, 0.1);
+      color: var(--on-primary-container);
+      border: 1px solid rgba(0, 180, 255, 0.3);
+    }
+    .btn-fullscreen {
+      background: var(--surface-neutral);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-sm);
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px 12px;
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-fullscreen.visible { display: flex; }
+    .btn-fullscreen:hover { background: var(--primary-tint); color: var(--primary); border-color: var(--primary); }
+
+    .chart-area {
+      flex: 1;
+      position: relative;
+      min-height: 280px;
+    }
+    .chart-area canvas { cursor: pointer; }
+
+    /* Placeholder */
+    .placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 12px;
+      color: var(--text-muted);
+      user-select: none;
+      padding: 40px;
+    }
+    .placeholder .ph-icon { font-size: 2.5rem; opacity: 0.25; }
+    .placeholder p { font-size: 0.875rem; text-align: center; }
+    .placeholder strong { color: var(--primary); font-weight: 600; }
+
+    /* Series pill glassmórfico */
+    .series-pill {
+      position: absolute;
+      top: 12px; right: 12px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: var(--r-full);
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      z-index: 10;
+      box-shadow: 0 2px 14px rgba(0,65,90,0.1);
+      pointer-events: none;
+    }
+    .sp-item { display: flex; align-items: center; gap: 7px; }
+    .sp-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .sp-name {
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* ===================================================
+       TARJETAS DE MÉTRICAS (workspace)
+    =================================================== */
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .metric-card {
+      background: var(--surface-low);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .metric-card.dashed {
+      border-style: dashed;
+      background: transparent;
+      opacity: 0.5;
+      justify-content: center;
+    }
+    .metric-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--r);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .metric-icon.blue  { background: rgba(0,162,255,0.1); color: var(--data-blue); }
+    .metric-icon.pink  { background: rgba(255,45,85,0.1);  color: var(--data-pink); }
+    .metric-icon.lime  { background: rgba(100,160,0,0.1);  color: var(--data-lime-dark); }
+    .metric-icon.gray  { background: var(--surface-high);  color: var(--text-muted); }
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .metric-value {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-body);
+      line-height: 1.1;
+    }
+
+    /* ===================================================
+       ENCABEZADO DE PÁGINA (analítica / biblioteca)
+    =================================================== */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 2.75rem;
+      font-weight: 800;
+      color: var(--text-body);
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+    .page-subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-top: 6px;
+    }
+
+    /* ===================================================
+       VISTA ANALÍTICA
+    =================================================== */
+    #view-analitica { padding: 40px; max-width: 1440px; }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 24px;
+    }
+    .bento-col-8 { grid-column: span 8; }
+    .bento-col-4 { grid-column: span 4; }
+    .bento-col-12 { grid-column: span 12; }
+
+    .analytics-card {
+      background: var(--bg);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-lg);
+      padding: 28px 28px;
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+      position: relative;
+    }
+    .analytics-card-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-body);
+      margin-bottom: 4px;
+    }
+    .analytics-card-subtitle {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+    .analytics-badge {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-tint);
+      padding: 3px 10px;
+      border-radius: var(--r-full);
+    }
+
+    /* Barra de gráfico decorativa */
+    .chart-bars-vis {
+      height: 180px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 8px;
+      position: relative;
+      border-bottom: 2px solid var(--border-light);
+      margin-bottom: 12px;
+    }
+    .chart-bars-vis::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        180deg,
+        transparent,
+        transparent calc(25% - 1px),
+        var(--border-light) calc(25% - 1px),
+        var(--border-light) 25%
+      );
+      pointer-events: none;
+    }
+    .bar-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 2px;
+      position: relative;
+    }
+    .bar-seg {
+      width: 100%;
+      border-radius: 3px 3px 0 0;
+      transition: opacity 0.2s;
+    }
+    .bar-group:hover .bar-seg { opacity: 0.8; }
+    .chart-bars-xlabels {
+      display: flex;
+      justify-content: space-around;
+      gap: 8px;
+    }
+    .chart-bars-xlabels span {
+      flex: 1;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Donut SVG */
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .donut-center {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .donut-center-val {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text-body);
+      display: block;
+    }
+    .donut-center-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .donut-legend { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+    .donut-legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .donut-legend-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .donut-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .donut-legend-name { font-size: 0.875rem; font-weight: 500; }
+    .donut-legend-val { font-family: var(--font-display); font-weight: 700; font-size: 0.875rem; }
+
+    /* Metric big stat */
+    .stat-big {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--text-body);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .stat-sub { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+    .stat-badge-up {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--data-lime-dark);
+    }
+    .sparkline {
+      height: 48px;
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      margin-top: 16px;
+    }
+    .spark-bar {
+      flex: 1;
+      background: var(--surface-high);
+      border-radius: 2px 2px 0 0;
+      transition: background 0.15s;
+    }
+    .analytics-card:hover .spark-bar { background: var(--primary); }
+
+    /* Tabla de actividad */
+    .activity-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .activity-table thead tr {
+      background: var(--surface-low);
+      border-bottom: 1px solid var(--border-light);
+    }
+    .activity-table thead th {
+      padding: 12px 20px;
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-align: left;
+    }
+    .activity-table thead th:last-child { text-align: right; }
+    .activity-table tbody tr {
+      border-bottom: 1px solid var(--border-light);
+      transition: background 0.12s;
+    }
+    .activity-table tbody tr:last-child { border-bottom: none; }
+    .activity-table tbody tr:hover { background: var(--surface-low); }
+    .activity-table td {
+      padding: 14px 20px;
+      font-size: 0.875rem;
+    }
+    .activity-table td:last-child { text-align: right; }
+    .activity-table td.td-name { font-weight: 600; color: var(--text-body); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .activity-table td.td-meta { color: var(--text-muted); font-size: 0.8125rem; }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: var(--r-full);
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .status-pill.guardado { background: rgba(0,101,145,0.1); color: var(--primary); }
+    .status-pill.activo   { background: rgba(100,160,0,0.1);  color: var(--data-lime-dark); }
+
+    /* Estado sistema */
+    .system-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .system-ring {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      border: 4px solid var(--data-lime);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ===================================================
+       VISTA BIBLIOTECA
+    =================================================== */
+    #view-biblioteca { padding: 40px; max-width: 1440px; }
+
+    .filters-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-pill {
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 8px 20px;
+      border-radius: var(--r-full);
+      cursor: pointer;
+      transition: all 0.15s;
+      border: none;
+      background: var(--surface-high);
+      color: var(--text-muted);
+    }
+    .filter-pill:hover { background: var(--surface-highest); color: var(--text-body); }
+    .filter-pill.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .lib-stats {
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-lg);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .lib-stat { text-align: center; }
+    .lib-stat-val {
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 800;
+      display: block;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+    .lib-stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .lib-stat-divider { width: 1px; height: 28px; background: var(--border-light); }
+
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .lib-empty {
+      grid-column: 1 / -1;
+      padding: 60px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9375rem;
+    }
+    .lib-empty strong { display: block; font-size: 1.25rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 8px; }
+
+    .lib-card {
+      background: var(--bg);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      transition: all 0.2s;
+      cursor: pointer;
+      position: relative;
+    }
+    .lib-card:hover {
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(0,101,145,0.3);
+      transform: translateY(-2px);
+    }
+    .lib-thumb {
+      width: 100%;
+      height: 160px;
+      background: var(--surface-neutral);
+      overflow: hidden;
+      position: relative;
+    }
+    .lib-thumb svg { width: 100%; height: 100%; }
+    .lib-thumb-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 50%, rgba(248,249,250,0.7) 100%);
+    }
+    .lib-card-body { padding: 14px 16px 16px; }
+    .lib-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 4px; }
+    .lib-card-name {
+      font-family: var(--font-display);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--text-body);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 160px;
+    }
+    .type-tag {
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: var(--r-sm);
+    }
+    .type-tag.line { background: rgba(0,162,255,0.1); color: #0077cc; }
+    .type-tag.bar  { background: rgba(255,45,85,0.1);  color: #cc1a44; }
+    .type-tag.pie  { background: rgba(100,160,0,0.1);  color: var(--data-lime-dark); }
+    .lib-card-date {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .lib-card-actions {
+      display: flex;
+      gap: 8px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .lib-card:hover .lib-card-actions { opacity: 1; }
+    .btn-lib-load {
+      flex: 1;
+      padding: 7px;
+      border-radius: var(--r);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: var(--primary-tint);
+      color: var(--primary);
+      transition: all 0.12s;
+    }
+    .btn-lib-load:hover { background: var(--primary); color: var(--on-primary); }
+    .btn-lib-del {
+      width: 34px;
+      padding: 7px;
+      border-radius: var(--r);
+      font-size: 0.75rem;
+      cursor: pointer;
+      border: none;
+      background: rgba(186,26,26,0.06);
+      color: var(--error);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.12s;
+    }
+    .btn-lib-del:hover { background: var(--error); color: white; }
+
+    /* ===================================================
+       MODAL PANTALLA COMPLETA
+    =================================================== */
+    /* Modal de tabla expandida */
+    .table-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 28, 33, 0.5);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .table-modal-overlay.open { display: flex; }
+    .table-modal-box {
+      background: var(--bg);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-xl);
+      width: 100%;
+      max-width: 860px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      animation: modal-in 0.2s ease;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .table-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-light);
+      flex-shrink: 0;
+    }
+    .table-modal-header .card-title {
+      font-size: 1rem;
+    }
+    .table-modal-header .card-title .icon { font-size: 22px; }
+    .table-modal-actions { display: flex; align-items: center; gap: 8px; }
+    .table-modal-body {
+      flex: 1;
+      overflow: auto;
+      padding: 20px 24px;
+    }
+    .table-modal-body .table-wrap {
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-sm);
+      overflow: auto;
+    }
+    .table-modal-body .data-table th input,
+    .table-modal-body .data-table td input {
+      padding: 9px 10px;
+      font-size: 0.8rem;
+    }
+    .table-modal-body .data-table td:not(:first-child) input { min-width: 80px; }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 28, 33, 0.5);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--bg);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-xl);
+      padding: 24px;
+      width: 100%;
+      max-width: 1100px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: modal-in 0.2s ease;
+      box-shadow: var(--shadow-lg);
+    }
+    @keyframes modal-in {
+      from { opacity: 0; transform: scale(0.97) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 {
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: var(--text-body);
+    }
+    .btn-close {
+      background: var(--surface-neutral);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-sm);
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      display: flex; align-items: center; gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-close:hover { background: var(--error-bg); color: var(--error); border-color: var(--error); }
+    .modal-canvas-wrap {
+      flex: 1;
+      position: relative;
+      min-height: 480px;
+    }
+
+
+    /* ===================================================
+       SCROLLBAR
+    =================================================== */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* ===================================================
+       RESPONSIVE
+    =================================================== */
+    @media (max-width: 1024px) {
+      :root { --sidebar-w: 0px; }
+      .sidebar { display: none; }
+      .topnav-links { display: none; }
+      .metric-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      #view-trabajo.view.active { flex-direction: column; height: auto; overflow: visible; }
+      .config-panel { width: 100%; border-right: none; border-bottom: 1px solid var(--border-light); }
+      .preview-panel { padding: 16px; }
+      #view-analitica, #view-biblioteca { padding: 16px; }
+      .bento-col-8, .bento-col-4, .bento-col-12 { grid-column: span 12; }
+      .filters-row { grid-template-columns: 1fr; }
+      .page-title { font-size: 2rem; }
+      .preview-title { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===================================================
+     BARRA SUPERIOR
+=================================================== -->
+<header class="topnav">
+  <div class="topnav-inner">
+    <div class="topnav-left">
+      <span class="topnav-brand">Graficador</span>
+      <nav class="topnav-links">
+        <button class="nav-link" onclick="setView('trabajo')">Área de trabajo</button>
+        <button class="nav-link" onclick="setView('biblioteca')">Biblioteca</button>
+        <button class="nav-link" onclick="setView('analitica')">Analítica</button>
+      </nav>
+    </div>
+    <div class="topnav-right">
+      <button class="btn-ghost-sm" onclick="saveChart()">Guardar borrador</button>
+      <button class="btn-export" onclick="exportChart()">
+        <span class="icon sm" style="vertical-align:middle;margin-right:4px;">download</span>Exportar
+      </button>
+      <div class="topnav-divider"></div>
+      <button class="nav-icon-btn" title="Notificaciones"><span class="icon">notifications</span></button>
+      <button class="nav-icon-btn" id="btn-theme" onclick="toggleDarkMode()" title="Cambiar a modo oscuro"><span class="icon" id="theme-icon">lightbulb</span></button>
+      <div class="topnav-avatar" title="WD5">WD</div>
+    </div>
+  </div>
+</header>
+
+<!-- ===================================================
+     BARRA LATERAL
+=================================================== -->
+<aside class="sidebar">
+  <div class="sidebar-project">
+    <div class="sidebar-project-inner">
+      <div class="sidebar-project-icon">
+        <span class="icon filled">insights</span>
+      </div>
+      <div>
+        <div class="sidebar-project-name" id="sidebar-project-name">Sin título</div>
+        <div class="sidebar-project-meta" id="sidebar-project-meta">Sin editar aún</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="sidebar-nav-item active" onclick="setView('trabajo');setSideNav(this)" data-section="none">
+      <span class="icon">table_rows</span>
+      <span>Fuente de datos</span>
+    </button>
+    <button class="sidebar-nav-item" onclick="setView('biblioteca');setSideNav(this)" data-section="none">
+      <span class="icon">palette</span>
+      <span>Biblioteca</span>
+    </button>
+    <button class="sidebar-nav-item" onclick="setView('analitica');setSideNav(this)" data-section="none">
+      <span class="icon">bar_chart</span>
+      <span>Analítica</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="sidebar-footer-link" onclick="openDocsModal()" style="background:none;border:none;cursor:pointer;width:100%;text-align:left;">
+      <span class="icon sm">menu_book</span>
+      <span>Documentación</span>
+    </button>
+    <a class="sidebar-footer-link" href="mailto:info@wd5.com.ar">
+      <span class="icon sm">maps_ugc</span>
+      <span>Sugerencias</span>
+    </a>
+  </div>
+
+  <button class="btn-render" onclick="generateChart()">
+    <span class="icon filled">play_circle</span>
+    Generar gráfico
+  </button>
+</aside>
+
+<!-- ===================================================
+     CONTENIDO PRINCIPAL
+=================================================== -->
+<div class="app-content">
+
+  <!-- ─────────────────────────────────────────
+       VISTA: ÁREA DE TRABAJO
+  ───────────────────────────────────────── -->
+  <section id="view-trabajo" class="view active">
+
+    <!-- Panel configuración -->
+    <aside class="config-panel">
+
+      <div class="card" id="card-identificacion">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon">edit_note</span>
+            Identificación
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Nombre del gráfico</label>
+          <input type="text" id="chart-name"
+            placeholder="Ej: Tasas de interés 2021–2024"
+            oninput="updateSidebarProjectName()">
+        </div>
+      </div>
+
+      <div class="card" id="card-tipo">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon">bar_chart</span>
+            Tipo de gráfico
+          </div>
+          <span class="card-badge" id="type-badge">Líneas</span>
+        </div>
+        <div class="type-grid">
+          <button class="type-btn active" data-type="line" onclick="setChartType('line')">
+            <span class="t-icon">📈</span>Líneas
+          </button>
+          <button class="type-btn" data-type="bar" onclick="setChartType('bar')">
+            <span class="t-icon">📊</span>Barras
+          </button>
+          <button class="type-btn" data-type="pie" onclick="setChartType('pie')">
+            <span class="t-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M11 2 A9 9 0 0 1 20 11 L11 11 Z" fill="#00A2FF"/>
+              <path d="M20 11 A9 9 0 0 1 5.5 18.8 L11 11 Z" fill="#FF2D55"/>
+              <path d="M5.5 18.8 A9 9 0 0 1 11 2 L11 11 Z" fill="#64A000"/>
+            </svg></span>Circular
+          </button>
+        </div>
+      </div>
+
+      <div class="card" id="card-unidades">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon">straighten</span>
+            Unidades de medida
+          </div>
+        </div>
+        <div class="units-grid">
+          <div class="form-row">
+            <label class="form-label">Eje Y</label>
+            <select id="y-unit">
+              <option value="%">Porcentaje (%)</option>
+              <option value=" ARS">Pesos (ARS)</option>
+              <option value=" USD">Dólares (USD)</option>
+              <option value=" cm">Centímetros (cm)</option>
+              <option value=" m">Metros (m)</option>
+              <option value=" g">Gramos (g)</option>
+              <option value=" kg">Kilogramos (kg)</option>
+              <option value="">Sin unidad</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Eje X</label>
+            <select id="x-unit">
+              <option value="Año">Años</option>
+              <option value="Mes">Meses</option>
+              <option value="">Sin unidad</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="card-tabla">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon">table_chart</span>
+            Tabla de datos
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="card-action" onclick="clearTableValues()" title="Limpiar valores">
+              <span class="icon">cleaning_services</span>
+            </button>
+            <button class="card-action" onclick="openTableModal()" title="Expandir tabla">
+              <span class="icon">open_in_full</span>
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div id="data-table-container"></div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn-primary" onclick="generateChart()">
+          <span class="icon sm">play_arrow</span> Generar
+        </button>
+        <button class="btn-secondary" id="save-btn" onclick="saveChart()">
+          <span class="icon sm">bookmark</span> Guardar
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- Panel vista previa -->
+    <main class="preview-panel">
+
+      <div class="preview-panel-header">
+        <div>
+          <span class="preview-label">Alta fidelidad · Vista previa</span>
+          <div class="preview-title" id="preview-title">Lienzo interactivo</div>
+        </div>
+        <div class="preview-header-actions">
+          <button class="btn-icon-sm" title="Zoom" onclick="openModal()">
+            <span class="icon sm">zoom_in</span>
+          </button>
+          <button class="btn-icon-sm" title="Actualizar" onclick="generateChart()">
+            <span class="icon sm">refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="chart-name-display" id="chart-name-display">—</span>
+            <span class="chart-type-chip" id="chart-type-chip">Líneas</span>
+          </div>
+          <button class="btn-fullscreen" id="btn-fullscreen" onclick="openModal()">
+            <span class="icon sm">open_in_full</span> Pantalla completa
+          </button>
+        </div>
+        <div class="chart-area" id="chart-area">
+          <div class="placeholder">
+            <div class="ph-icon">📉</div>
+            <p>Configurá los datos y pulsá <strong>Generar</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjetas de métricas -->
+      <div class="metric-row" id="metric-row">
+        <div class="metric-card">
+          <div class="metric-icon pink"><span class="icon">trending_up</span></div>
+          <div>
+            <div class="metric-label">Series activas</div>
+            <div class="metric-value" id="metric-series">—</div>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon blue"><span class="icon">waves</span></div>
+          <div>
+            <div class="metric-label">Períodos</div>
+            <div class="metric-value" id="metric-periods">—</div>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon lime"><span class="icon">auto_awesome</span></div>
+          <div>
+            <div class="metric-label">Último guardado</div>
+            <div class="metric-value" id="metric-lastsave" style="font-size:0.875rem;">—</div>
+          </div>
+        </div>
+        <div class="metric-card dashed">
+          <span class="icon" style="color:var(--text-faint)">add</span>
+        </div>
+      </div>
+
+    </main>
+  </section>
+
+  <!-- ─────────────────────────────────────────
+       VISTA: ANALÍTICA
+  ───────────────────────────────────────── -->
+  <section id="view-analitica" class="view">
+
+    <div class="page-header">
+      <div>
+        <div class="page-title">Analítica</div>
+        <div class="page-subtitle">Métricas de uso y actividad en tu espacio de trabajo.</div>
+      </div>
+    </div>
+
+    <div class="bento-grid">
+
+      <!-- Hero: Gráficos por tipo (col 8) -->
+      <div class="analytics-card bento-col-8">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+          <div>
+            <div class="analytics-card-title">Gráficos creados</div>
+            <div class="analytics-card-subtitle">Distribución por tipo en el historial guardado</div>
+          </div>
+          <span class="analytics-badge" id="a-active-badge">Activo</span>
+        </div>
+        <div class="chart-bars-vis" id="a-bar-vis">
+          <!-- generado por JS -->
+        </div>
+        <div class="chart-bars-xlabels" id="a-bar-labels">
+          <span>Líneas</span><span>Barras</span><span>Circular</span>
+        </div>
+      </div>
+
+      <!-- Distribución donut (col 4) -->
+      <div class="analytics-card bento-col-4">
+        <div class="analytics-card-title" style="margin-bottom:16px;">Distribución por tipo</div>
+        <div class="donut-wrap">
+          <div style="position:relative;width:140px;height:140px;margin-bottom:16px;">
+            <svg viewBox="0 0 36 36" width="140" height="140" style="transform:rotate(-90deg)">
+              <circle cx="18" cy="18" r="16" fill="none" stroke="#e4e9ef" stroke-width="4"/>
+              <circle id="a-donut-line" cx="18" cy="18" r="16" fill="none" stroke="#00A2FF" stroke-width="4" stroke-dasharray="0,100" stroke-dashoffset="0"/>
+              <circle id="a-donut-bar"  cx="18" cy="18" r="16" fill="none" stroke="#FF2D55" stroke-width="4" stroke-dasharray="0,100" stroke-dashoffset="0"/>
+              <circle id="a-donut-pie"  cx="18" cy="18" r="16" fill="none" stroke="#64A000" stroke-width="4" stroke-dasharray="0,100" stroke-dashoffset="0"/>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+              <span class="donut-center-val" id="a-donut-total">0</span>
+              <span class="donut-center-label">Total</span>
+            </div>
+          </div>
+          <div class="donut-legend" id="a-donut-legend">
+            <div class="donut-legend-item">
+              <div class="donut-legend-item-left"><div class="donut-dot" style="background:#00A2FF"></div><span class="donut-legend-name">Líneas</span></div>
+              <span class="donut-legend-val" id="a-dl-line">0</span>
+            </div>
+            <div class="donut-legend-item">
+              <div class="donut-legend-item-left"><div class="donut-dot" style="background:#FF2D55"></div><span class="donut-legend-name">Barras</span></div>
+              <span class="donut-legend-val" id="a-dl-bar">0</span>
+            </div>
+            <div class="donut-legend-item">
+              <div class="donut-legend-item-left"><div class="donut-dot" style="background:#64A000"></div><span class="donut-legend-name">Circular</span></div>
+              <span class="donut-legend-val" id="a-dl-pie">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Métrica: Total guardados (col 4) -->
+      <div class="analytics-card bento-col-4">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="analytics-badge" style="font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;">GRÁFICOS GUARDADOS</span>
+          <span class="stat-badge-up" id="a-recent-count">+0 recientes</span>
+        </div>
+        <div class="stat-big" id="a-total">0</div>
+        <div class="stat-sub">en total en este dispositivo</div>
+        <div class="sparkline" id="a-sparkline">
+          <!-- barras generadas por JS -->
+        </div>
+      </div>
+
+      <!-- Métrica: Última actividad (col 4) -->
+      <div class="analytics-card bento-col-4">
+        <div style="margin-bottom:8px;">
+          <span class="analytics-badge" style="font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;">ÚLTIMA EDICIÓN</span>
+        </div>
+        <div class="stat-big" id="a-last-name" style="font-size:1.25rem;line-height:1.2;margin-bottom:4px;">—</div>
+        <div class="stat-sub" id="a-last-date">Ningún gráfico guardado aún</div>
+        <div style="margin-top:16px;display:flex;gap:8px;">
+          <span class="status-pill guardado" id="a-last-type">—</span>
+        </div>
+      </div>
+
+      <!-- Estado del sistema (col 4) -->
+      <div class="analytics-card bento-col-4">
+        <div class="system-card">
+          <div class="system-ring">
+            <span class="icon" style="color:var(--text-body);">auto_graph</span>
+          </div>
+          <div>
+            <div style="font-family:var(--font-display);font-weight:700;font-size:0.9375rem;margin-bottom:4px;">Sistema operativo</div>
+            <div style="font-size:0.8125rem;color:var(--text-muted);">Todos los nodos de visualización dentro del rango nominal.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla actividad reciente (col 12) -->
+      <div class="analytics-card bento-col-12" style="padding:0;overflow:hidden;">
+        <div style="padding:20px 24px;border-bottom:1px solid var(--border-light);display:flex;justify-content:space-between;align-items:center;">
+          <div class="analytics-card-title">Actividad reciente</div>
+          <button class="btn-ghost-sm" onclick="setView('biblioteca')" style="font-size:0.8125rem;color:var(--primary);font-weight:700;">Ver todo
+            <span class="icon sm" style="vertical-align:middle;margin-left:4px;">arrow_forward</span>
+          </button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="activity-table" id="a-activity-table">
+            <thead>
+              <tr>
+                <th>Nombre del gráfico</th>
+                <th>Tipo</th>
+                <th>Fecha</th>
+                <th>Series</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="a-activity-body">
+              <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">Sin actividad registrada aún.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────────
+       VISTA: BIBLIOTECA
+  ───────────────────────────────────────── -->
+  <section id="view-biblioteca" class="view">
+
+    <div class="page-header">
+      <div>
+        <div class="page-title">Biblioteca</div>
+        <div class="page-subtitle">Administrá tus visualizaciones guardadas.</div>
+      </div>
+      <button class="btn-export" onclick="setView('trabajo')">
+        <span class="icon sm" style="vertical-align:middle;margin-right:4px;">add</span>Nuevo gráfico
+      </button>
+    </div>
+
+    <div class="filters-row">
+      <div class="filter-pills">
+        <button class="filter-pill active" onclick="setLibFilter('all',this)">Todos los activos</button>
+        <button class="filter-pill" onclick="setLibFilter('line',this)">Líneas</button>
+        <button class="filter-pill" onclick="setLibFilter('bar',this)">Barras</button>
+        <button class="filter-pill" onclick="setLibFilter('pie',this)">Circular</button>
+      </div>
+      <div class="lib-stats">
+        <div class="lib-stat">
+          <span class="lib-stat-val" id="lib-total" style="color:var(--primary);">0</span>
+          <span class="lib-stat-label">Total</span>
+        </div>
+        <div class="lib-stat-divider"></div>
+        <div class="lib-stat">
+          <span class="lib-stat-val" id="lib-lines" style="color:var(--data-blue);">0</span>
+          <span class="lib-stat-label">Líneas</span>
+        </div>
+        <div class="lib-stat-divider"></div>
+        <div class="lib-stat">
+          <span class="lib-stat-val" id="lib-bars" style="color:var(--data-pink);">0</span>
+          <span class="lib-stat-label">Barras</span>
+        </div>
+        <div class="lib-stat-divider"></div>
+        <div class="lib-stat">
+          <span class="lib-stat-val" id="lib-pies" style="color:var(--data-lime-dark);">0</span>
+          <span class="lib-stat-label">Circular</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="library-grid" id="library-grid">
+      <div class="lib-empty">
+        <strong>Sin gráficos guardados</strong>
+        Creá y guardá tu primer gráfico desde el <a href="#" onclick="setView('trabajo')" style="color:var(--primary);font-weight:700;">Área de trabajo</a>.
+      </div>
+    </div>
+
+  </section>
+
+  <footer class="site-footer">
+    © 2026 Todos los derechos reservados. Desarrollado por
+    <a href="https://wd5.com.ar" target="_blank" rel="noopener">&nbsp;WD5</a>
+  </footer>
+
+</div><!-- .app-content -->
+
+<!-- ===================================================
+     MODAL PANTALLA COMPLETA
+=================================================== -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="modal-title">Gráfico</h3>
+      <button class="btn-close" onclick="closeModal()">
+        <span class="icon sm">close</span> Cerrar
+      </button>
+    </div>
+    <div class="modal-canvas-wrap">
+      <canvas id="modal-canvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Modal documentación -->
+<div class="table-modal-overlay" id="docs-modal-overlay" onclick="closeDocsModal(event)">
+  <div class="table-modal-box" style="max-width:720px;" onclick="event.stopPropagation()">
+    <div class="table-modal-header">
+      <div class="card-title">
+        <span class="icon">menu_book</span>
+        Documentación
+      </div>
+      <button class="btn-close" onclick="closeDocsModal()">
+        <span class="icon sm">close</span> Cerrar
+      </button>
+    </div>
+    <div class="table-modal-body" style="padding:28px 32px;overflow-y:auto;">
+
+      <div style="display:flex;flex-direction:column;gap:24px;">
+
+        <div>
+          <p style="font-family:var(--font-body);font-size:0.9rem;color:var(--text-secondary);line-height:1.7;">
+            <strong style="color:var(--text-body);">Graficador</strong> es una herramienta de visualización de datos que te permite crear gráficos de líneas, barras y circulares de forma rápida, sin necesidad de instalar nada ni conectarte a internet.
+          </p>
+        </div>
+
+        <div>
+          <h3 style="font-family:var(--font-display);font-size:0.875rem;font-weight:700;color:var(--primary);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px;">Cómo crear un gráfico</h3>
+          <ol style="font-family:var(--font-body);font-size:0.875rem;color:var(--text-secondary);line-height:1.8;padding-left:20px;display:flex;flex-direction:column;gap:4px;">
+            <li>Escribí el <strong style="color:var(--text-body);">nombre</strong> del gráfico en el campo superior del panel izquierdo.</li>
+            <li>Elegí el <strong style="color:var(--text-body);">tipo</strong>: Líneas, Barras o Circular.</li>
+            <li>Seleccioná las <strong style="color:var(--text-body);">unidades</strong> para los ejes X e Y según tu dato.</li>
+            <li>Completá la <strong style="color:var(--text-body);">tabla de datos</strong>: editá las etiquetas de tiempo (filas del encabezado) y los valores numéricos. Podés agregar hasta 10 períodos y 10 series.</li>
+            <li>Presioná <strong style="color:var(--text-body);">Generar</strong> para ver el gráfico en el panel derecho.</li>
+            <li>Usá <strong style="color:var(--text-body);">Guardar</strong> para guardar el gráfico en la Biblioteca.</li>
+          </ol>
+        </div>
+
+        <div>
+          <h3 style="font-family:var(--font-display);font-size:0.875rem;font-weight:700;color:var(--primary);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px;">Tabla de datos</h3>
+          <p style="font-family:var(--font-body);font-size:0.875rem;color:var(--text-secondary);line-height:1.7;">
+            Cada columna representa un período (eje X) y cada fila una serie de datos (eje Y). Podés editar las etiquetas directamente en la tabla. El botón <strong style="color:var(--text-body);">⊕</strong> del encabezado agrega un período; el botón <strong style="color:var(--text-body);">⊕ Añadir serie</strong> del pie agrega una nueva serie. El ícono de expandir abre la tabla en modo ampliado para mayor comodidad.
+          </p>
+        </div>
+
+        <div>
+          <h3 style="font-family:var(--font-display);font-size:0.875rem;font-weight:700;color:var(--primary);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px;">Vistas disponibles</h3>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+            <div style="background:var(--surface-neutral);border:1px solid var(--border-light);border-radius:var(--r-md);padding:14px 16px;">
+              <div style="font-family:var(--font-display);font-size:0.8125rem;font-weight:700;color:var(--text-body);margin-bottom:6px;">Config. gráfico</div>
+              <div style="font-family:var(--font-body);font-size:0.775rem;color:var(--text-muted);line-height:1.6;">Área principal de trabajo: tabla, tipo, unidades y generación del gráfico.</div>
+            </div>
+            <div style="background:var(--surface-neutral);border:1px solid var(--border-light);border-radius:var(--r-md);padding:14px 16px;">
+              <div style="font-family:var(--font-display);font-size:0.8125rem;font-weight:700;color:var(--text-body);margin-bottom:6px;">Biblioteca</div>
+              <div style="font-family:var(--font-body);font-size:0.775rem;color:var(--text-muted);line-height:1.6;">Todos los gráficos guardados. Podés filtrarlos por tipo, cargarlos o eliminarlos.</div>
+            </div>
+            <div style="background:var(--surface-neutral);border:1px solid var(--border-light);border-radius:var(--r-md);padding:14px 16px;">
+              <div style="font-family:var(--font-display);font-size:0.8125rem;font-weight:700;color:var(--text-body);margin-bottom:6px;">Analítica</div>
+              <div style="font-family:var(--font-body);font-size:0.775rem;color:var(--text-muted);line-height:1.6;">Resumen estadístico de todos tus gráficos guardados: totales, tipos y actividad reciente.</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-family:var(--font-display);font-size:0.875rem;font-weight:700;color:var(--primary);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px;">Exportar y pantalla completa</h3>
+          <p style="font-family:var(--font-body);font-size:0.875rem;color:var(--text-secondary);line-height:1.7;">
+            El botón <strong style="color:var(--text-body);">Exportar</strong> descarga el gráfico como imagen PNG. El ícono de zoom en el panel del gráfico abre una vista en pantalla completa. Los datos se guardan localmente en tu navegador y no se envían a ningún servidor.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal tabla expandida -->
+<div class="table-modal-overlay" id="table-modal-overlay" onclick="closeTableModal(event)">
+  <div class="table-modal-box" onclick="event.stopPropagation()">
+    <div class="table-modal-header">
+      <div class="card-title">
+        <span class="icon">table_chart</span>
+        Tabla de datos
+      </div>
+      <div class="table-modal-actions">
+        <button class="card-action" onclick="clearTableValues()" title="Limpiar valores">
+          <span class="icon">cleaning_services</span>
+        </button>
+        <button class="btn-close" onclick="closeTableModal()">
+          <span class="icon sm">close</span> Cerrar
+        </button>
+      </div>
+    </div>
+    <div class="table-modal-body">
+      <div class="table-wrap">
+        <div id="data-table-container-modal"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  // =============================================
+  //  Estado global
+  // =============================================
+  let chartType      = 'line';
+  let tableModalOpen = false;
+  let xLabels        = ['2021', '2022', '2023'];
+  let series    = [
+    { name: 'Serie A', values: [5.5, 7.0, 6.2] },
+    { name: 'Serie B', values: [3.8, 4.5, 5.1] },
+    { name: 'Serie C', values: [8.0, 6.5, 7.8] },
+  ];
+
+  let currentConfig     = null;
+  let mainChartInstance = null;
+  let modalInstance     = null;
+  let currentLibFilter  = 'all';
+
+  const TYPE_LABELS = { line: 'Líneas', bar: 'Barras', pie: 'Circular' };
+
+  // Paleta Vivid Precision
+  const PALETTE = [
+    '#00A2FF', '#FF2D55', '#64A000', '#006591',
+    '#b80049', '#885200', '#00897B', '#7E57C2',
+    '#FF6D00', '#43A047', '#00ACC1', '#8D6E63',
+  ];
+
+  const LS_KEY = 'graficador_history_v2';
+
+  // =============================================
+  //  Utilidades
+  // =============================================
+  function esc(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2);
+  }
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return d.toLocaleDateString('es-AR', { day:'2-digit', month:'short', year:'numeric' })
+      + ' ' + d.toLocaleTimeString('es-AR', { hour:'2-digit', minute:'2-digit' });
+  }
+  function fmtDateShort(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return d.toLocaleDateString('es-AR', { day:'2-digit', month:'short', year:'numeric' });
+  }
+
+  // =============================================
+  //  Historial (localStorage)
+  // =============================================
+  function getHistory() {
+    try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; }
+  }
+  function setHistory(items) {
+    localStorage.setItem(LS_KEY, JSON.stringify(items));
+  }
+
+  // =============================================
+  //  Render tabla de datos
+  // =============================================
+  function renderTable() {
+    const containerId = tableModalOpen ? 'data-table-container-modal' : 'data-table-container';
+    const container = document.getElementById(containerId);
+    let html = `<table class="data-table"><thead><tr>
+      <th><div style="padding:6px 8px;font-size:0.65rem;font-family:var(--font-mono);color:var(--text-muted);text-align:center;">Serie / Tiempo</div></th>`;
+
+    xLabels.forEach((lbl, i) => {
+      html += `<th><div class="th-inner">
+        <input type="text" value="${esc(lbl)}" onchange="xLabels[${i}]=this.value" title="Etiqueta del eje X">
+        ${xLabels.length > 1 ? `<button class="tbl-rm" onclick="removeXCol(${i})" title="Eliminar columna">×</button>` : ''}
+      </div></th>`;
+    });
+
+    html += `<th style="background:var(--surface-neutral);width:32px;">
+      ${xLabels.length < 10 ? `<button class="tbl-add" onclick="addXCol()" title="Añadir período" style="padding:6px;">+</button>` : `<span style="display:block;text-align:center;color:var(--text-faint);font-size:0.65rem;padding:4px;" title="Límite máximo">10</span>`}
+    </th></tr></thead><tbody>`;
+
+    series.forEach((s, si) => {
+      const color = PALETTE[si % PALETTE.length];
+      html += `<tr>
+        <td><div style="display:flex;align-items:center;gap:2px;">
+          <button class="tbl-rm" onclick="removeRow(${si})" title="Eliminar serie" style="padding:5px 5px;">×</button>
+          <span style="width:3px;background:${color};align-self:stretch;border-radius:2px;margin:4px 2px 4px 0;flex-shrink:0;"></span>
+          <input type="text" value="${esc(s.name)}" onchange="series[${si}].name=this.value"
+            title="Nombre de la serie" style="color:${color};font-weight:600;">
+        </div></td>`;
+      s.values.forEach((v, vi) => {
+        html += `<td><input type="number" value="${v}" step="any"
+          onchange="series[${si}].values[${vi}]=parseFloat(this.value)||0"></td>`;
+      });
+      html += `<td style="background:var(--surface-neutral);width:32px;"></td></tr>`;
+    });
+
+    html += `</tbody><tfoot><tr>
+      <td class="tfoot-row" colspan="${xLabels.length + 2}">
+        ${series.length < 10
+          ? `<button class="tbl-add" onclick="addRow()"><span style="font-size:1rem;">+</span> Añadir serie</button>`
+          : `<span style="display:block;text-align:center;padding:8px;font-size:0.7rem;color:var(--text-faint);">Límite de 10 series alcanzado</span>`
+        }
+      </td></tr></tfoot></table>`;
+
+    container.innerHTML = html;
+  }
+
+  // =============================================
+  //  Mutaciones de estado
+  // =============================================
+  function setChartType(type) {
+    chartType = type;
+    document.querySelectorAll('.type-btn').forEach(btn =>
+      btn.classList.toggle('active', btn.dataset.type === type)
+    );
+    const badge = document.getElementById('type-badge');
+    const chip  = document.getElementById('chart-type-chip');
+    if (badge) badge.textContent = TYPE_LABELS[type] || type;
+    if (chip)  chip.textContent  = TYPE_LABELS[type] || type;
+  }
+
+  function addXCol() {
+    if (xLabels.length >= 10) { showToast('Máximo 10 períodos.'); return; }
+    const last = xLabels[xLabels.length - 1];
+    const num  = parseInt(last);
+    xLabels.push(isNaN(num) ? last + '₂' : String(num + 1));
+    series.forEach(s => s.values.push(0));
+    renderTable();
+  }
+  function removeXCol(i) {
+    if (xLabels.length <= 1) return;
+    xLabels.splice(i, 1);
+    series.forEach(s => s.values.splice(i, 1));
+    renderTable();
+  }
+  function addRow() {
+    if (series.length >= 10) { showToast('Máximo 10 series.'); return; }
+    const n = series.length;
+    series.push({ name: `Serie ${String.fromCharCode(65 + n)}`, values: new Array(xLabels.length).fill(0) });
+    renderTable();
+  }
+  function removeRow(i) {
+    if (series.length <= 1) { showToast('Se necesita al menos una serie.'); return; }
+    series.splice(i, 1);
+    renderTable();
+  }
+  function clearTableValues() {
+    series.forEach(s => s.values = s.values.map(() => 0));
+    renderTable();
+    showToast('Valores limpiados.');
+  }
+
+  function updateSidebarProjectName() {
+    const name = document.getElementById('chart-name').value.trim();
+    const el   = document.getElementById('sidebar-project-name');
+    if (el) el.textContent = name || 'Sin título';
+  }
+
+  function setSideNav(btn) {
+    document.querySelectorAll('.sidebar-nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const section = btn.dataset.section;
+    if (!section || section === 'none') return;
+    const card = document.getElementById('card-' + section);
+    if (card) {
+      const panel = document.querySelector('.config-panel');
+      if (panel) panel.scrollTo({ top: card.offsetTop - 16, behavior: 'smooth' });
+    }
+  }
+
+  // =============================================
+  //  Toast
+  // =============================================
+  function showToast(msg) {
+    let t = document.getElementById('toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'toast';
+      t.style.cssText = [
+        'position:fixed;bottom:1.5rem;left:50%;',
+        'transform:translateX(-50%) translateY(12px);',
+        'background:var(--text);color:#FFFFFF;',
+        'border-radius:12px;',
+        'padding:9px 20px;font-size:0.8125rem;font-weight:500;',
+        "font-family:'Inter',sans-serif;",
+        'box-shadow:0 4px 24px rgba(0,65,90,0.18);',
+        'opacity:0;transition:opacity 0.18s,transform 0.18s;',
+        'pointer-events:none;z-index:9999;white-space:nowrap;'
+      ].join('');
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = '1';
+    t.style.transform = 'translateX(-50%) translateY(0)';
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => {
+      t.style.opacity = '0';
+      t.style.transform = 'translateX(-50%) translateY(12px)';
+    }, 2400);
+  }
+
+  // =============================================
+  //  Construcción de config Chart.js
+  // =============================================
+  function buildConfig(small = true) {
+    const yUnit    = document.getElementById('y-unit').value;
+    const xUnit    = document.getElementById('x-unit').value;
+    const xlbls    = xLabels.map(l => xUnit ? `${l} ${xUnit}` : l);
+    const baseFont = small ? 11 : 13;
+
+    const tooltipCfg = {
+      backgroundColor: 'rgba(255,255,255,0.97)',
+      titleColor: '#1E1E2E',
+      bodyColor: '#3e4851',
+      borderColor: 'rgba(0,0,0,0.07)',
+      borderWidth: 1,
+      padding: 12,
+      cornerRadius: 8,
+      titleFont: { family: "'Hanken Grotesk',sans-serif", weight: '700', size: baseFont + 1 },
+      bodyFont:  { family: "'JetBrains Mono',monospace",  size: baseFont },
+    };
+
+    // Circular
+    if (chartType === 'pie') {
+      const s0 = series[0];
+      return {
+        type: 'pie',
+        data: {
+          labels: xlbls,
+          datasets: [{
+            label: s0.name,
+            data: s0.values,
+            backgroundColor: PALETTE.slice(0, xLabels.length).map(c => c + 'dd'),
+            borderColor: '#FFFFFF',
+            borderWidth: 2,
+            hoverOffset: 10,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: {
+                color: '#3e4851',
+                font: { family: "'Inter',sans-serif", size: baseFont + 1 },
+                padding: 16,
+                usePointStyle: true,
+                pointStyleWidth: 8,
+              }
+            },
+            tooltip: { ...tooltipCfg, callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw}${yUnit}` } },
+            title: { display: false }
+          }
+        }
+      };
+    }
+
+    // Líneas / Barras
+    const datasets = series.map((s, i) => {
+      const color = PALETTE[i % PALETTE.length];
+      return {
+        label: s.name,
+        data: s.values,
+        backgroundColor: chartType === 'bar' ? color + 'cc' : color + '18',
+        borderColor: color,
+        borderWidth: chartType === 'bar' ? 0 : 2.5,
+        pointBackgroundColor: '#FFFFFF',
+        pointBorderColor: color,
+        pointBorderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 6,
+        pointHoverBackgroundColor: '#FFFFFF',
+        pointHoverBorderColor: color,
+        pointHoverBorderWidth: 2.5,
+        tension: 0,
+        fill: chartType === 'line',
+        borderRadius: chartType === 'bar' ? 4 : 0,
+      };
+    });
+
+    return {
+      type: chartType,
+      data: { labels: xlbls, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { ...tooltipCfg, callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}${yUnit}` } },
+          title: { display: false }
+        },
+        scales: {
+          x: {
+            ticks: { color: '#6e7882', font: { family: "'Inter',sans-serif", size: baseFont, weight: '500' }, maxRotation: 0 },
+            grid:  { color: '#E0E0E0', lineWidth: 1 },
+            border: { color: '#E0E0E0' }
+          },
+          y: {
+            ticks: { color: '#6e7882', font: { family: "'Inter',sans-serif", size: baseFont, weight: '500' }, callback: v => `${v}${yUnit}` },
+            grid:  { color: '#E0E0E0', lineWidth: 1 },
+            border: { color: '#E0E0E0' }
+          }
+        }
+      }
+    };
+  }
+
+  // =============================================
+  //  Pill glassmórfico de series
+  // =============================================
+  function renderSeriesOverlay() {
+    const area     = document.getElementById('chart-area');
+    const existing = area.querySelector('.series-pill');
+    if (existing) existing.remove();
+    if (chartType === 'pie' || series.length === 0) return;
+    const pill = document.createElement('div');
+    pill.className = 'series-pill';
+    pill.innerHTML = series.slice(0, 5).map((s, i) => {
+      const color = PALETTE[i % PALETTE.length];
+      return `<span class="sp-item">
+        <span class="sp-dot" style="background:${color}"></span>
+        <span class="sp-name">${esc(s.name)}</span>
+      </span>`;
+    }).join('');
+    area.appendChild(pill);
+  }
+
+  // =============================================
+  //  Tarjetas de métricas del workspace
+  // =============================================
+  function updateMetricCards() {
+    const el = (id) => document.getElementById(id);
+    if (el('metric-series'))  el('metric-series').textContent  = series.length;
+    if (el('metric-periods')) el('metric-periods').textContent = xLabels.length;
+    const hist = getHistory();
+    if (hist.length > 0) {
+      const last = hist[0];
+      if (el('metric-lastsave')) el('metric-lastsave').textContent = fmtDateShort(last.date);
+    } else {
+      if (el('metric-lastsave')) el('metric-lastsave').textContent = 'Nunca';
+    }
+  }
+
+  // =============================================
+  //  Generar gráfico principal
+  // =============================================
+  function generateChart() {
+    const area    = document.getElementById('chart-area');
+    const nameEl  = document.getElementById('chart-name-display');
+    const titleEl = document.getElementById('preview-title');
+    const btnFs   = document.getElementById('btn-fullscreen');
+    const name    = document.getElementById('chart-name').value.trim() || 'Sin nombre';
+
+    if (mainChartInstance) { mainChartInstance.destroy(); mainChartInstance = null; }
+
+    area.innerHTML = '<canvas id="main-canvas"></canvas>';
+    const canvas = document.getElementById('main-canvas');
+    canvas.addEventListener('click', openModal);
+
+    currentConfig = buildConfig(true);
+    mainChartInstance = new Chart(canvas, JSON.parse(JSON.stringify(currentConfig)));
+
+    if (nameEl)  nameEl.textContent  = name;
+    if (titleEl) titleEl.textContent = name;
+    if (btnFs)   btnFs.classList.add('visible');
+
+    renderSeriesOverlay();
+    updateMetricCards();
+    updateSidebarProjectName();
+
+    // Actualizar meta del sidebar
+    const meta = document.getElementById('sidebar-project-meta');
+    if (meta) meta.textContent = 'Generado ahora';
+  }
+
+  // =============================================
+  //  Modal pantalla completa
+  // =============================================
+  function openModal() {
+    if (!currentConfig) return;
+    const name = document.getElementById('chart-name').value.trim() || 'Sin nombre';
+    document.getElementById('modal-title').textContent = name;
+    if (modalInstance) { modalInstance.destroy(); modalInstance = null; }
+    document.getElementById('modal-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    const cfg = JSON.parse(JSON.stringify(buildConfig(false)));
+    if (chartType !== 'pie') {
+      cfg.options.plugins.legend = {
+        display: true,
+        labels: {
+          color: '#3e4851', font: { family: "'Inter',sans-serif", size: 14 },
+          padding: 20, usePointStyle: true, pointStyleWidth: 10,
+        }
+      };
+    }
+    if (cfg.options?.scales?.x?.ticks)
+      cfg.options.scales.x.ticks.font = { family: "'Inter',sans-serif", size: 13, weight: '500' };
+    if (cfg.options?.scales?.y?.ticks)
+      cfg.options.scales.y.ticks.font = { family: "'Inter',sans-serif", size: 13, weight: '500' };
+
+    modalInstance = new Chart(document.getElementById('modal-canvas'), cfg);
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+    if (modalInstance) { modalInstance.destroy(); modalInstance = null; }
+  }
+
+  function openTableModal() {
+    tableModalOpen = true;
+    document.getElementById('table-modal-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    renderTable();
+  }
+
+  function closeTableModal(e) {
+    if (e && e.target !== e.currentTarget) return;
+    tableModalOpen = false;
+    document.getElementById('table-modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+    renderTable();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (tableModalOpen) closeTableModal();
+      else if (document.getElementById('docs-modal-overlay').classList.contains('open')) closeDocsModal();
+      else closeModal();
+    }
+  });
+
+  // =============================================
+  //  Guardar / Cargar / Eliminar
+  // =============================================
+  function saveChart() {
+    const name  = document.getElementById('chart-name').value.trim() || 'Sin nombre';
+    const yUnit = document.getElementById('y-unit').value;
+    const xUnit = document.getElementById('x-unit').value;
+    const item  = {
+      id: uid(), name, date: new Date().toISOString(),
+      chartType, yUnit, xUnit,
+      xLabels: [...xLabels],
+      series: series.map(s => ({ name: s.name, values: [...s.values] }))
+    };
+    const hist = getHistory();
+    hist.unshift(item);
+    setHistory(hist);
+
+    const btn  = document.getElementById('save-btn');
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<span class="icon sm">check_circle</span> Guardado';
+    btn.style.background  = '#006591';
+    btn.style.color       = '#FFFFFF';
+    btn.style.borderColor = '#006591';
+    setTimeout(() => {
+      btn.innerHTML       = orig;
+      btn.style.background  = '';
+      btn.style.color       = '';
+      btn.style.borderColor = '';
+    }, 1600);
+
+    const meta = document.getElementById('sidebar-project-meta');
+    if (meta) meta.textContent = 'Guardado recién';
+
+    updateMetricCards();
+    showToast(`"${name}" guardado correctamente.`);
+  }
+
+  function loadItem(id) {
+    const item = getHistory().find(i => i.id === id);
+    if (!item) return;
+    chartType = item.chartType;
+    xLabels   = [...item.xLabels];
+    series    = item.series.map(s => ({ name: s.name, values: [...s.values] }));
+    document.getElementById('chart-name').value = item.name;
+    document.getElementById('y-unit').value     = item.yUnit;
+    document.getElementById('x-unit').value     = item.xUnit;
+    document.querySelectorAll('.type-btn').forEach(btn =>
+      btn.classList.toggle('active', btn.dataset.type === chartType)
+    );
+    const badge = document.getElementById('type-badge');
+    const chip  = document.getElementById('chart-type-chip');
+    if (badge) badge.textContent = TYPE_LABELS[chartType];
+    if (chip)  chip.textContent  = TYPE_LABELS[chartType];
+    renderTable();
+    generateChart();
+    setView('trabajo');
+  }
+
+  function deleteItem(id) {
+    setHistory(getHistory().filter(i => i.id !== id));
+    renderLibrary();
+    showToast('Gráfico eliminado.');
+  }
+
+  // =============================================
+  //  Exportar (placeholder)
+  // =============================================
+  function exportChart() {
+    if (!mainChartInstance) { showToast('Generá un gráfico antes de exportar.'); return; }
+    const canvas = document.getElementById('main-canvas');
+    const link   = document.createElement('a');
+    const name   = document.getElementById('chart-name').value.trim() || 'grafico';
+    link.download = name.replace(/\s+/g, '_') + '.png';
+    link.href     = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  // =============================================
+  //  Thumbnail SVG para la biblioteca
+  // =============================================
+  function chartThumbnail(item) {
+    const colors = ['#00A2FF','#FF2D55','#64A000','#006591','#b80049'];
+    const W = 400, H = 160;
+
+    if (item.chartType === 'line') {
+      const allVals = item.series.flatMap(s => s.values);
+      const max = Math.max(...allVals, 0.001);
+      let paths = '';
+      item.series.forEach((s, si) => {
+        const c  = colors[si % colors.length];
+        const n  = s.values.length;
+        const pts = s.values.map((v, i) => {
+          const x = n < 2 ? W/2 : (i / (n - 1)) * W;
+          const y = H - (Math.max(v, 0) / max) * H * 0.82 - H * 0.06;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        const fill = s.values.map((v, i) => {
+          const x = n < 2 ? W/2 : (i / (n - 1)) * W;
+          const y = H - (Math.max(v, 0) / max) * H * 0.82 - H * 0.06;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+        const areaPath = `M ${fill[0]} ${fill.slice(1).map(p=>'L '+p).join(' ')} L ${W},${H} L 0,${H} Z`;
+        paths += `<path d="${areaPath}" fill="${c}" opacity="0.08"/>`;
+        paths += `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+      });
+      return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="100%">${paths}</svg>`;
+    }
+
+    if (item.chartType === 'bar') {
+      const vals  = item.series[0]?.values || [];
+      const max   = Math.max(...vals, 0.001);
+      const bw    = (W / vals.length) * 0.55;
+      const gap   = (W / vals.length) * 0.45;
+      let rects = '';
+      vals.forEach((v, i) => {
+        const bh = (Math.max(v, 0) / max) * H * 0.82;
+        const x  = i * (W / vals.length) + gap / 2;
+        const y  = H - bh - H * 0.06;
+        const c  = colors[i % colors.length];
+        rects += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${c}" opacity="0.85" rx="3"/>`;
+      });
+      return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="100%">${rects}</svg>`;
+    }
+
+    if (item.chartType === 'pie') {
+      const vals  = item.series[0]?.values || [];
+      const total = vals.reduce((a, b) => a + Math.max(b, 0), 0) || 1;
+      let angle = -90;
+      let paths = '';
+      vals.forEach((v, i) => {
+        const vv    = Math.max(v, 0);
+        const slice = (vv / total) * 360;
+        if (slice === 0) return;
+        const sr = (angle * Math.PI) / 180;
+        const er = ((angle + slice) * Math.PI) / 180;
+        const cx = 50, cy = 50, r = 42;
+        const x1 = cx + r * Math.cos(sr);
+        const y1 = cy + r * Math.sin(sr);
+        const x2 = cx + r * Math.cos(er);
+        const y2 = cy + r * Math.sin(er);
+        const la = slice > 180 ? 1 : 0;
+        paths += `<path d="M${cx},${cy} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 ${la} 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${colors[i%colors.length]}" opacity="0.88"/>`;
+        angle += slice;
+      });
+      return `<svg viewBox="0 0 100 100" width="100%" height="100%">${paths}</svg>`;
+    }
+
+    return `<svg viewBox="0 0 100 40" width="100%" height="100%"><rect width="100" height="40" fill="#f8f9fa"/></svg>`;
+  }
+
+  // =============================================
+  //  Vista: Biblioteca
+  // =============================================
+  let libFilter = 'all';
+
+  function setLibFilter(type, btn) {
+    libFilter = type;
+    document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderLibrary();
+  }
+
+  function renderLibrary() {
+    const hist  = getHistory();
+    const grid  = document.getElementById('library-grid');
+    const total = hist.length;
+    const lines = hist.filter(i => i.chartType === 'line').length;
+    const bars  = hist.filter(i => i.chartType === 'bar').length;
+    const pies  = hist.filter(i => i.chartType === 'pie').length;
+
+    const elT = document.getElementById('lib-total');
+    const elL = document.getElementById('lib-lines');
+    const elB = document.getElementById('lib-bars');
+    const elP = document.getElementById('lib-pies');
+    if (elT) elT.textContent = total;
+    if (elL) elL.textContent = lines;
+    if (elB) elB.textContent = bars;
+    if (elP) elP.textContent = pies;
+
+    const filtered = libFilter === 'all' ? hist : hist.filter(i => i.chartType === libFilter);
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="lib-empty">
+        <strong>${total === 0 ? 'Sin gráficos guardados' : 'Sin resultados para este filtro'}</strong>
+        ${total === 0
+          ? 'Creá y guardá tu primer gráfico desde el <a href="#" onclick="setView(\'trabajo\')" style="color:var(--primary);font-weight:700;">Área de trabajo</a>.'
+          : 'Probá otro filtro o guardá más gráficos.'}
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(item => {
+      const thumb   = chartThumbnail(item);
+      const typeTag = `<span class="type-tag ${item.chartType}">${TYPE_LABELS[item.chartType] || item.chartType}</span>`;
+      return `<div class="lib-card">
+        <div class="lib-thumb">${thumb}<div class="lib-thumb-overlay"></div></div>
+        <div class="lib-card-body">
+          <div class="lib-card-header">
+            <div class="lib-card-name" title="${esc(item.name)}">${esc(item.name)}</div>
+            ${typeTag}
+          </div>
+          <div class="lib-card-date">${fmtDate(item.date)}</div>
+          <div class="lib-card-actions">
+            <button class="btn-lib-load" onclick="loadItem('${item.id}')">
+              <span style="vertical-align:middle;font-family:'Material Symbols Outlined';font-size:14px;margin-right:4px;">undo</span>Cargar
+            </button>
+            <button class="btn-lib-del" onclick="deleteItem('${item.id}')" title="Eliminar">
+              <span style="font-family:'Material Symbols Outlined';font-size:16px;">delete</span>
+            </button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // =============================================
+  //  Vista: Analítica
+  // =============================================
+  function renderAnalytics() {
+    const hist  = getHistory();
+    const total = hist.length;
+    const byType = { line: 0, bar: 0, pie: 0 };
+    hist.forEach(i => { if (byType[i.chartType] !== undefined) byType[i.chartType]++; });
+
+    const el = id => document.getElementById(id);
+
+    // Total
+    if (el('a-total')) el('a-total').textContent = total;
+
+    // Recientes (últimos 7 días)
+    const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
+    const recent  = hist.filter(i => new Date(i.date).getTime() > weekAgo).length;
+    if (el('a-recent-count')) el('a-recent-count').textContent = `+${recent} últimos 7 días`;
+
+    // Donut
+    if (el('a-donut-total')) el('a-donut-total').textContent = total;
+    if (el('a-dl-line')) el('a-dl-line').textContent = byType.line;
+    if (el('a-dl-bar'))  el('a-dl-bar').textContent  = byType.bar;
+    if (el('a-dl-pie'))  el('a-dl-pie').textContent  = byType.pie;
+
+    // Donut arcos SVG
+    const circumference = 100.53; // 2*PI*16
+    let offset = 0;
+    ['line','bar','pie'].forEach((type, idx) => {
+      const pct   = total > 0 ? (byType[type] / total) : 0;
+      const dash  = (pct * circumference).toFixed(2);
+      const ids   = ['a-donut-line','a-donut-bar','a-donut-pie'];
+      const circle = el(ids[idx]);
+      if (!circle) return;
+      circle.setAttribute('stroke-dasharray', `${dash},${circumference}`);
+      circle.setAttribute('stroke-dashoffset', -offset);
+      offset += parseFloat(dash);
+    });
+
+    // Bar vis
+    const barVis = el('a-bar-vis');
+    if (barVis) {
+      if (total === 0) {
+        barVis.innerHTML = `<div style="width:100%;display:flex;align-items:center;justify-content:center;color:var(--text-faint);font-size:0.875rem;">Sin datos aún</div>`;
+      } else {
+        const maxVal = Math.max(byType.line, byType.bar, byType.pie, 1);
+        const colors = ['#00A2FF','#FF2D55','#64A000'];
+        const types  = ['line','bar','pie'];
+        barVis.innerHTML = types.map((type, i) => {
+          const pct = (byType[type] / maxVal) * 88;
+          return `<div class="bar-group">
+            <div class="bar-seg" style="height:${pct}%;background:${colors[i]};opacity:0.85;"></div>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    // Último guardado
+    if (hist.length > 0) {
+      const last = hist[0];
+      if (el('a-last-name')) el('a-last-name').textContent = last.name;
+      if (el('a-last-date')) el('a-last-date').textContent = fmtDate(last.date);
+      if (el('a-last-type')) el('a-last-type').textContent = TYPE_LABELS[last.chartType] || last.chartType;
+    }
+
+    // Sparkline (últimos 7 items)
+    const sparkline = el('a-sparkline');
+    if (sparkline) {
+      const recent7 = hist.slice(0, 7);
+      if (recent7.length === 0) {
+        sparkline.innerHTML = Array.from({length:7}).map(() =>
+          `<div class="spark-bar" style="height:20%;"></div>`
+        ).join('');
+      } else {
+        const counts = Array.from({length:7}, (_, i) => i < recent7.length ? 1 : 0);
+        const heights = [20,35,25,60,45,80,55]; // decorativo
+        sparkline.innerHTML = heights.map(h =>
+          `<div class="spark-bar" style="height:${h}%;"></div>`
+        ).join('');
+      }
+    }
+
+    // Tabla actividad reciente
+    const tbody = el('a-activity-body');
+    if (tbody) {
+      if (hist.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);">Sin actividad registrada aún.</td></tr>`;
+      } else {
+        const typeColors = { line:'var(--data-blue)', bar:'var(--data-pink)', pie:'var(--data-lime-dark)' };
+        tbody.innerHTML = hist.slice(0, 8).map(item => `<tr>
+          <td class="td-name" title="${esc(item.name)}">${esc(item.name)}</td>
+          <td class="td-meta">${TYPE_LABELS[item.chartType] || item.chartType}</td>
+          <td class="td-meta">${fmtDate(item.date)}</td>
+          <td class="td-meta">${item.series.length} serie${item.series.length !== 1 ? 's' : ''}</td>
+          <td><span class="status-pill guardado">Guardado</span></td>
+        </tr>`).join('');
+      }
+    }
+  }
+
+  // =============================================
+  //  Cambio de vista
+  // =============================================
+  function setView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    const viewToLink = { trabajo: 0, biblioteca: 1, analitica: 2 };
+    const links = document.querySelectorAll('.nav-link');
+    if (links[viewToLink[name]]) links[viewToLink[name]].classList.add('active');
+
+    const viewToSideNav = { trabajo: 0, biblioteca: 1, analitica: 2 };
+    const sideItems = document.querySelectorAll('.sidebar-nav-item');
+    sideItems.forEach(b => b.classList.remove('active'));
+    if (sideItems[viewToSideNav[name]]) sideItems[viewToSideNav[name]].classList.add('active');
+
+    if (name === 'analitica')  renderAnalytics();
+    if (name === 'biblioteca') renderLibrary();
+  }
+
+  // =============================================
+  //  Init
+  // =============================================
+  renderTable();
+  setView('trabajo');
+  updateMetricCards();
+
+  // Activar primer nav-link (Área de trabajo)
+  const firstLink = document.querySelector('.nav-link');
+  if (firstLink) firstLink.classList.add('active');
+
+  // =============================================
+  //  Modo oscuro
+  // =============================================
+  function toggleDarkMode() {
+    const isDark = document.documentElement.classList.toggle('dark');
+    const icon  = document.getElementById('theme-icon');
+    const btn   = document.getElementById('btn-theme');
+    icon.textContent = isDark ? 'light_mode' : 'lightbulb';
+    icon.classList.toggle('filled', isDark);
+    btn.title = isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+    localStorage.setItem('graficador_theme', isDark ? 'dark' : 'light');
+  }
+
+  // Restaurar preferencia guardada
+  if (localStorage.getItem('graficador_theme') === 'dark') toggleDarkMode();
+
+  // =============================================
+  //  Modal documentación
+  // =============================================
+  function openDocsModal() {
+    document.getElementById('docs-modal-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDocsModal(e) {
+    if (e && e.target !== e.currentTarget) return;
+    document.getElementById('docs-modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+</script>
+
+
+</body>
+</html>
