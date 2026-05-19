@@ -1425,9 +1425,179 @@
       .page-title { font-size: 2rem; }
       .preview-title { font-size: 1.4rem; }
     }
+
+    /* ===================================================
+       PANTALLA DE LOGIN
+    =================================================== */
+    #login-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--surface);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .login-card {
+      background: var(--bg);
+      border: 1px solid var(--border-light);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 48px 40px 40px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .login-logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .login-title {
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .login-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+    }
+    .login-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+    .login-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .login-input-wrap {
+      position: relative;
+    }
+    .login-input {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--text);
+      background: var(--surface-neutral);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--r);
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      width: 100%;
+    }
+    .login-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-tint);
+      background: var(--bg);
+    }
+    .login-input::placeholder { color: var(--text-faint); }
+    .login-input.password-input { padding-right: 44px; }
+    .login-toggle-pass {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 2px;
+      display: flex;
+      align-items: center;
+    }
+    .login-toggle-pass:hover { color: var(--primary); }
+    .login-error {
+      font-size: 0.8125rem;
+      color: var(--error);
+      background: var(--error-bg);
+      border-radius: var(--r-sm);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+    .login-btn {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--on-primary);
+      background: var(--primary);
+      border: none;
+      border-radius: var(--r);
+      padding: 12px 24px;
+      width: 100%;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: 4px;
+    }
+    .login-btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .login-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .login-footer-text {
+      font-size: 0.75rem;
+      color: var(--text-faint);
+      text-align: center;
+      margin-top: 24px;
+    }
   </style>
 </head>
 <body>
+
+<!-- ===================================================
+     PANTALLA DE LOGIN
+=================================================== -->
+<div id="login-overlay">
+  <div class="login-card">
+    <div class="login-logo">Graficador</div>
+    <div class="login-title">Bienvenido</div>
+    <p class="login-subtitle">Ingresá tus credenciales para continuar</p>
+    <form id="login-form" onsubmit="handleLogin(event)" novalidate>
+      <div class="login-field">
+        <label class="login-label" for="login-email">Correo electrónico</label>
+        <div class="login-input-wrap">
+          <input
+            class="login-input"
+            type="email"
+            id="login-email"
+            name="email"
+            placeholder="tu@correo.com"
+            autocomplete="email"
+            required
+          >
+        </div>
+      </div>
+      <div class="login-field">
+        <label class="login-label" for="login-password">Contraseña</label>
+        <div class="login-input-wrap">
+          <input
+            class="login-input password-input"
+            type="password"
+            id="login-password"
+            name="password"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            required
+          >
+          <button type="button" class="login-toggle-pass" onclick="togglePasswordVisibility()" id="toggle-pass-btn" title="Mostrar/ocultar contraseña">
+            <span class="icon sm" id="toggle-pass-icon">visibility</span>
+          </button>
+        </div>
+      </div>
+      <p class="login-error" id="login-error" hidden>
+        Correo o contraseña incorrectos.
+      </p>
+      <button class="login-btn" type="submit" id="login-btn">Ingresar</button>
+    </form>
+    <p class="login-footer-text">Litsa Asesores · Sistema de visualización</p>
+  </div>
+</div>
+
 
 <!-- ===================================================
      BARRA SUPERIOR
@@ -1450,7 +1620,9 @@
       <div class="topnav-divider"></div>
       <button class="nav-icon-btn" title="Notificaciones"><span class="icon">notifications</span></button>
       <button class="nav-icon-btn" id="btn-theme" onclick="toggleDarkMode()" title="Cambiar a modo oscuro"><span class="icon" id="theme-icon">lightbulb</span></button>
-      <div class="topnav-avatar" title="WD5">WD</div>
+      <div class="topnav-divider"></div>
+      <div class="topnav-avatar" id="user-avatar" title="">GM</div>
+      <button class="nav-icon-btn" onclick="logout()" title="Cerrar sesión"><span class="icon">logout</span></button>
     </div>
   </div>
 </header>
@@ -1993,6 +2165,114 @@
 
 
 <script>
+  // =============================================
+  //  AUTENTICACIÓN — Firebase REST API
+  // =============================================
+  // La API key es pública por diseño (no es un secreto).
+  // Sin hashes, sin contraseñas, sin emails en el fuente.
+  const _FIREBASE_API_KEY = 'AIzaSyAGCHsiEHrcNAWYApubBIOU-UnWuJJYS8w';
+  const _FIREBASE_SIGNIN_URL =
+    'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + _FIREBASE_API_KEY;
+
+  const _SESSION_KEY = 'graficador_auth_v2';
+
+  function _saveSession(idToken, expiresIn, email) {
+    const exp = Date.now() + (parseInt(expiresIn, 10) * 1000);
+    sessionStorage.setItem(_SESSION_KEY, JSON.stringify({ token: idToken, exp, email }));
+  }
+
+  function _loadSession() {
+    try {
+      const raw = sessionStorage.getItem(_SESSION_KEY);
+      if (!raw) return null;
+      const sess = JSON.parse(raw);
+      if (!sess.token || !sess.exp) return null;
+      if (Date.now() >= sess.exp) { sessionStorage.removeItem(_SESSION_KEY); return null; }
+      return sess;
+    } catch (_) { sessionStorage.removeItem(_SESSION_KEY); return null; }
+  }
+
+  function _setAvatarFromEmail(email) {
+    const avatar = document.getElementById('user-avatar');
+    if (!avatar) return;
+    avatar.title = email;
+    const [local = '', domain = ''] = email.split('@');
+    avatar.textContent = ((local[0] || '') + (domain[0] || '')).toUpperCase();
+  }
+
+  (function checkSession() {
+    const sess = _loadSession();
+    if (sess) {
+      const overlay = document.getElementById('login-overlay');
+      if (overlay) overlay.remove();
+      _setAvatarFromEmail(sess.email);
+    }
+  })();
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const email    = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const errorEl  = document.getElementById('login-error');
+    const btn      = document.getElementById('login-btn');
+
+    btn.disabled = true;
+    btn.textContent = 'Verificando...';
+    errorEl.hidden = true;
+
+    try {
+      const res  = await fetch(_FIREBASE_SIGNIN_URL, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ email, password, returnSecureToken: true }),
+      });
+      const data = await res.json();
+
+      if (res.ok && data.idToken) {
+        _saveSession(data.idToken, data.expiresIn, data.email);
+        document.getElementById('login-overlay').remove();
+        document.body.style.overflow = '';
+        _setAvatarFromEmail(data.email);
+      } else {
+        const code = data?.error?.message || '';
+        if (code === 'TOO_MANY_ATTEMPTS_TRY_LATER') {
+          errorEl.textContent = 'Demasiados intentos. Intentá más tarde.';
+        } else if (code === 'USER_DISABLED') {
+          errorEl.textContent = 'Cuenta deshabilitada. Contactá al administrador.';
+        } else {
+          errorEl.textContent = 'Correo o contraseña incorrectos.';
+        }
+        errorEl.hidden = false;
+        btn.disabled = false;
+        btn.textContent = 'Ingresar';
+        document.getElementById('login-password').value = '';
+        document.getElementById('login-password').focus();
+      }
+    } catch (_) {
+      errorEl.textContent = 'Error de conexión. Verificá tu red e intentá de nuevo.';
+      errorEl.hidden = false;
+      btn.disabled = false;
+      btn.textContent = 'Ingresar';
+    }
+  }
+
+  function logout() {
+    sessionStorage.removeItem(_SESSION_KEY);
+    location.reload();
+  }
+
+  function togglePasswordVisibility() {
+    const input = document.getElementById('login-password');
+    const icon  = document.getElementById('toggle-pass-icon');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.textContent = 'visibility_off';
+    } else {
+      input.type = 'password';
+      icon.textContent = 'visibility';
+    }
+  }
+
   // =============================================
   //  Estado global
   // =============================================
